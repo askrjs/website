@@ -129,9 +129,15 @@ test('docs prose renders inline code and the props outline reaches its section',
   page,
 }) => {
   await page.goto('/docs/getting-started');
+  await expect(page.locator('.docs-usage pre code')).toContainText(
+    'npx @askrjs/cli@latest create minimal my-counter'
+  );
   await expect(
-    page.locator('section[aria-labelledby="the-shortest-path"] code').first()
-  ).toHaveText('npx @askrjs/cli@latest create startkit my-app');
+    page.locator('section[aria-labelledby="the-shortest-path"] code')
+  ).toContainText([
+    'npm run check',
+    'npx @askrjs/cli@latest create startkit my-app',
+  ]);
   await expect(
     page
       .locator('.docs-article')

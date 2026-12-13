@@ -72,9 +72,9 @@ export function HomePage() {
               </Button>
             </div>
             <div class="landing-install">
-              <span>Create an application</span>
+              <span>Try the counter</span>
               <pre>
-                <code>npx @askrjs/cli@latest create startkit my-app</code>
+                <code>npx @askrjs/cli@latest create minimal my-counter</code>
               </pre>
             </div>
             <p class="landing-hero__note">

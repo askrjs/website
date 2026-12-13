@@ -42,15 +42,21 @@ const doubled = derive(() => count() * 2); // derived value: recomputed, never c
 const pageRegistry = createRouteRegistry(() => {
   route('/projects/{projectId}', ProjectPage); // route: a path plus its component
 });`,
-  '/docs/getting-started/first-application': `import { state } from '@askrjs/askr';
-import { createRouteRegistry, route } from '@askrjs/askr/router';
+  '/docs/getting-started/first-application': `// src/pages/home.tsx
+import { state } from '@askrjs/askr';
 
-function HomePage() {
+export default function Home() {
   const [count, setCount] = state(0);
-  return <button onClick={() => setCount((value) => value + 1)}>Count: {count()}</button>;
-}
 
-export const registry = createRouteRegistry(() => route('/', HomePage));`,
+  return (
+    <main>
+      <h1>Askr counter</h1>
+      <button type="button" onClick={() => setCount((value) => value + 1)}>
+        Count: {count()}
+      </button>
+    </main>
+  );
+}`,
   '/docs/core-concepts/state-and-derived-values': `import { derive, state } from '@askrjs/askr';
 
 export function OrderTotal() {
@@ -103,7 +109,8 @@ project.jsonSchema;`,
   .tool('lookup-project', { input: projectInput }, async (context, input) => {
     return { content: [{ type: 'text', text: await lookup(input.id) }] };
   });`,
-  '/docs/tooling/create': `npx ${cli} create startkit my-app
+  '/docs/tooling/create': `npx ${cli} create minimal my-counter
+npx ${cli} create startkit my-app
 npx ${cli} create --prompt "Authenticated operations dashboard"`,
 };
 
@@ -1436,11 +1443,10 @@ export function buildUsageGuide(
   if (page.navGroup === 'Getting Started') {
     return {
       intro:
-        'Create a starter, start the development server, and verify the production build.',
-      code: `npx ${cli} create startkit my-app
-cd my-app
-npm run dev
-npm run build`,
+        'Learn how state and routing work with the `minimal` template. It gives you a counter with one page, one route, and one test.',
+      code: `npx ${cli} create minimal my-counter
+cd my-counter
+npm run dev`,
     };
   }
 

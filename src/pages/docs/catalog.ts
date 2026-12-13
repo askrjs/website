@@ -183,9 +183,18 @@ const gettingStarted = sectionPages(
         'Overview',
         'Prerequisites',
         'The shortest path',
+        'Button events',
         'Where to go next',
       ],
-      keywords: ['install', 'starter', 'first app'],
+      keywords: [
+        'install',
+        'starter',
+        'first app',
+        'minimal',
+        'counter',
+        'onClick',
+        'onPress',
+      ],
     },
     {
       title: 'Overview',
@@ -208,6 +217,7 @@ const gettingStarted = sectionPages(
     {
       title: 'Create a Project and Choose a Starter',
       path: 'choose-a-starter',
+      keywords: ['minimal', 'startkit', 'counter'],
       headings: [
         'Starter matrix',
         'Product prompts',
@@ -218,6 +228,7 @@ const gettingStarted = sectionPages(
     },
     {
       title: 'First Application',
+      keywords: ['minimal', 'counter', 'onClick', 'onPress'],
       headings: [
         'Create the project',
         'Register a route',
@@ -1311,7 +1322,7 @@ const tooling = sectionPages('Tooling', 'Tooling', 'tooling', [
       'Install control',
       'Agent skills',
     ],
-    keywords: ['startkit', 'spa', 'ssr', 'ssg', 'full-stack'],
+    keywords: ['minimal', 'startkit', 'spa', 'ssr', 'ssg', 'full-stack'],
   },
   {
     title: 'Page and Action Generation',

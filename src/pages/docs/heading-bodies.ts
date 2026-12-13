@@ -1436,11 +1436,13 @@ export const headingOverrides: Readonly<
     overview:
       'Askr is a TypeScript application framework. Write function components, keep state with the component that owns it, and declare routes in an explicit registry. The CLI creates a project with development and build scripts so you can start with a working application.',
     prerequisites:
-      'Install Node.js 24 or later and npm. You can run the CLI with `npx`; a global installation is optional. Static output needs a static file host, while request-time server rendering needs a server runtime.',
+      'Install Node.js 26 or later and npm. Run the CLI directly with `npx`.',
     'the-shortest-path':
-      'Run `npx @askrjs/cli@latest create startkit my-app`, then `cd my-app` and `npm run dev`. Open the address printed by the development server. When the starter is running, try `npm run build` to check the production build.',
+      'Open the local URL printed by the dev server. Click **Count: 0** to see **Count: 1**. In a second terminal, run `npm run check` inside `my-counter` to lint, typecheck, test, and build the app. For a workspace with sign-in, a dashboard, and sample data, run `npx @askrjs/cli@latest create startkit my-app`. StartKit is the default.',
+    'button-events':
+      'The counter uses `onClick` on a native `<button>`. The browser fires a click for mouse, touch, and keyboard activation. The `<Button>` component from `@askrjs/ui` exposes the same interactions through `onPress`.',
     'where-to-go-next':
-      'Continue to [First Application](/docs/getting-started/first-application) to add state and a route. Read [Core Concepts](/docs/core-concepts) for the runtime model, or [Choose a Starter](/docs/getting-started/choose-a-starter) to compare project templates.',
+      'Follow [First Application](/docs/getting-started/first-application) to trace the counter from its route to its test. Read [Core Concepts](/docs/core-concepts) for the runtime model, or [Choose a Starter](/docs/getting-started/choose-a-starter) to compare templates.',
   },
   '/docs/getting-started/application-modes': {
     'full-stack-and-startkit':
@@ -1455,27 +1457,27 @@ export const headingOverrides: Readonly<
     'readable-output':
       'Both the named-template and prompt-driven paths produce the same kind of project layout — no separate maintenance path for prompt-generated apps. The blueprint and builder-brief files are meant to be read (and committed) so a teammate or an AI agent can see the reasoning without re-running the prompt.',
     'selection-checklist':
-      "Ask whether pages need to be generated at request time (SSR), at build time (SSG), or not at all on the server (SPA); whether you need backend API routes alongside pages (full-stack); and whether you want the fuller starter with more conventions pre-wired (startkit). If you're not sure, `startkit` is the safest general-purpose default, and you can still add SSR or SSG entrypoints later using `@askrjs/askr/ssr` and `@askrjs/askr/ssg`.",
+      'To explore state and routing, run `npx @askrjs/cli@latest create minimal my-counter`. To start with a workspace, run `npx @askrjs/cli@latest create startkit my-app`. If your hosting environment determines how to render pages, compare [application modes](/docs/getting-started/application-modes).',
     'starter-matrix':
-      'The CLI ships five templates: `spa` (client-rendered single-page app), `ssr` (server-rendered on every request), `ssg` (fully static output), `full-stack` (server-backed app with API routes), and `startkit` (an opinionated batteries-included setup). Pick based on how much server involvement your app needs — see Choosing an Application Mode for the tradeoffs in more detail.',
+      'Choose `minimal` for a counter with one page, one route, and one test. StartKit (`startkit`) is the default for a product with sign-in, a dashboard, and settings. Choose `spa` for a client-rendered dashboard, `ssr` for request-time HTML, `ssg` for static pages, or `full-stack` for pages and APIs in one project.',
   },
   '/docs/getting-started/first-application': {
     'add-state':
-      "Call `state(initialValue)` inside a component to get a `[getter, setter]` pair — read the current value by calling the getter as a function, and update it by calling the setter, e.g. `setCount((value) => value + 1)`. State reads are tracked automatically wherever they're called, so a component re-renders when the state it read changes.",
+      'Open `src/pages/home.tsx`. Inside `Home`, `state(0)` returns a getter and a setter. The button reads `count()` and calls `setCount` to increment it. This native `<button>` uses `onClick`. If you add `Button` from `@askrjs/ui`, use its `onPress` prop for mouse, touch, and keyboard activation.',
     'build-the-application':
-      "Run `npm run build` from the generated project; the SPA template's build produces a client bundle only, while `ssr` and `full-stack` both also build a server bundle to run with Node — full-stack isn't client-only the way SPA is. SSG can drive `createStaticGen()` to render every route to HTML in `outputDir`. Check the build output against the application mode you picked — an SSG build should produce static files per route, while an SSR or full-stack build produces a server bundle you run with Node.",
+      'In a second terminal, run `npm run check` inside `my-counter` to lint, typecheck, test, and build the app. Try changing the increment to two. Run `npm test` to see the original expectation fail, then update `tests/counter.test.ts` and run `npm run check` again.',
     'create-the-project':
-      'Run `askr create spa my-app` (or another template) and `cd my-app`. Open the generated route registry — `src/pages/**/_routes.tsx` for the `spa` template, or `src/router.tsx` plus `src/routes/*.ts` for `startkit`, `ssr`, `ssg`, and `full-stack` — to see how the starter route is already wired up with `route()`.',
+      'Run `npx @askrjs/cli@latest create minimal my-counter`, then `cd my-counter` and `npm run dev`. Open the local URL. Click **Count: 0** or focus the button and press Space.',
     'register-a-route':
-      "Routes are declared with `route(path, Component, options?)` inside a `createRouteRegistry(() => { ... })` callback, which returns the registry your application boots from. Add a new entry — `route('/about', () => <About />)` — inside the existing callback, then confirm the exported registry you pass to `createSPA` picks it up.",
+      "In `src/main.tsx`, `route('/', Home)` registers the home page inside `createRouteRegistry`. The call to `createSPA({ root: '#app', registry })` mounts the page for the current URL.",
   },
   '/docs/getting-started/installation': {
     'create-with-the-cli':
-      'Run it without installing anything — `npx @askrjs/cli@latest create <template> <name>` — or install `@askrjs/cli` globally (`npm install -g @askrjs/cli`) to get the `askr` command on your PATH. Template is one of `spa`, `ssr`, `ssg`, `full-stack`, or `startkit`. This scaffolds the project, installs bundled agent skills into `skills/` unless you pass `--no-skills`, and runs the install for you unless you pass `--no-install`.',
+      'Run `npx @askrjs/cli@latest create <template> <name>`. Choose `minimal` to learn with a counter or `startkit` for the default workspace. The CLI installs dependencies unless you pass `--no-install`. Agent skills are optional and installed separately with `gh skill install askrjs/askr`.',
     'install-packages-directly':
       "If you're adding Askr to an existing project instead of scaffolding a new one, install `@askrjs/askr` directly with `npm install @askrjs/askr` and import from its subpaths as needed — `@askrjs/askr` for state and JSX, `@askrjs/askr/boot` for startup, `@askrjs/askr/router` for routing. The CLI itself is consumed mostly as the `askr` binary, not imported into application code — the one exception is `@askrjs/cli/ssg`, a types-only subpath for typing an `ssg.config.ts` module.",
     'runtime-requirements':
-      'You need Node.js 24 or later and npm to install and run current Askr projects; the CLI\'s `dist/cli.js` is a Node binary invoked as `askr`. Generated projects are ES modules (`"type": "module"`) and expect a modern bundler-driven dev workflow, which the CLI templates already wire up for you.',
+      'Use Node.js 26 or later and npm. Check your versions with `node --version` and `npm --version`. The CLI configures TypeScript and Vite for each generated project.',
     'verify-the-install':
       'Run `npm run dev` from a scaffolded project and confirm the dev server starts and the starter route renders in the browser. For a manual install, a quick sanity check is importing `state` from `@askrjs/askr` and calling it inside a component — if the getter and setter behave as expected, the runtime is wired correctly.',
   },
@@ -1491,11 +1493,11 @@ export const headingOverrides: Readonly<
     'composition-root':
       'Askr apps have one obvious place where the app is assembled: the call to `createIsland`, `createSPA`, or `hydrateSPA` from `@askrjs/askr/boot`, which wires the route registry to a DOM root. Keep that call in one file rather than scattering startup configuration across the app.',
     'pages-and-routes':
-      "Where routes live depends on which template you started from: the `spa` template nests route files as `src/pages/**/_routes.tsx`, while `startkit` (the CLI's actual default template) and `ssr`/`ssg`/`full-stack` use a flatter `src/router.tsx` plus `src/routes/*.ts`. Match whichever shape your generated project already has rather than assuming one convention across templates. A page or route file should own URL-reachable shell and composition; domain logic, queries, and mutations belong in a feature folder (e.g. `src/features/<feature>/`), not inline in the route.",
+      'The `minimal` template registers its one route in `src/main.tsx` and keeps the counter in `src/pages/home.tsx`. StartKit uses `src/router.tsx` and `src/routes/`. The `spa` template groups routes under `src/pages/**/_routes.tsx`. In `ssr`, `ssg`, and `full-stack`, look in `src/routes.tsx`.',
     'server-boundary':
       "Code that talks to request data, auth context, or a database belongs behind the server-facing entrypoints — `@askrjs/askr/ssr`'s `renderRouteRequest` and friends, or route `loader`s — not inside components that also render in the browser. Keep transport and DTO mapping in an adapters layer (`src/adapters/`) so a page component never imports a generated API client directly.",
     'tests-and-generated-artifacts':
-      'Keep tests next to the surface they cover rather than in a separate mirrored tree, matching whatever convention the starter template already uses. Treat `.askr/blueprint.json`, `.askr/builder-brief.md`, and any SSG `outputDir` as generated output — safe to regenerate, and worth committing only when you want a record of what the CLI decided.',
+      'In `minimal`, `tests/counter.test.ts` starts the app, clicks the button, and checks the new count. The CLI records template choices and recommendations in `.askr/blueprint.json` and `.askr/builder-brief.md`.',
   },
   '/docs/guides': {
     'choose-a-guide':
@@ -2289,13 +2291,13 @@ export const headingOverrides: Readonly<
   },
   '/docs/tooling/create': {
     'agent-skills':
-      "New projects get the bundled Askr skills copied into skills/ automatically as part of create, covering route-first structure, API integration, auth, realtime UX, accessibility, and more. Pass --no-skills to get a minimal scaffold without them -- for example if the target project already has its own skills/ conventions you don't want overwritten. You can always add them later with askr skills install.",
+      'Agent skills are optional. To add one, run `gh skill install askrjs/askr` from the project directory and select the skill you need.',
     'install-control':
       'By default askr create stages a complete project, runs the dependency install, and publishes the project directory only after installation succeeds. Pass --no-install to skip installation and publish the scaffold for manual review instead -- useful in CI, offline environments, or when you want to inspect package.json first. If installation fails, the CLI removes the staged output, reports that no project files were published, and exits unsuccessfully.',
     'product-prompts':
       'askr create --prompt "<description>" [name] skips template selection entirely: the CLI reads the prompt text and deterministically picks the closest-fitting template, then writes .askr/blueprint.json and .askr/builder-brief.md capturing that decision so you (or an agent) can see the reasoning afterward. The same flag works alongside an explicit template name if you want to pin the template but still get a tailored blueprint. This is the path the docs recommend when you\'re not sure whether you need SSR, SSG, or a full-stack app yet.',
     'published-templates':
-      "askr create [template] <name> accepts one of five bundled templates: startkit, spa, ssr, ssg, and full-stack, stored under the package's templates/ directory. Interactive template selection only triggers when the name is also omitted (`askr create` with nothing) or when `--prompt` is passed — running `askr create my-app` with a name but no template silently defaults to startkit rather than asking, so name it explicitly if you don't want the default. Each template is a complete, runnable project -- there's no post-generation step where you delete demo code before it resembles a real app.",
+      'Run `askr create minimal my-counter` for a single counter, route, and test. The default `askr create my-app` uses `startkit` for a workspace with sign-in, a dashboard, and settings. Compare these with `spa`, `ssr`, `ssg`, and `full-stack` in [Choose a Starter](/docs/getting-started/choose-a-starter).',
   },
   '/docs/tooling/dependency-updates': {
     outdated:

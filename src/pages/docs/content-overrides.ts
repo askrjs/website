@@ -53,11 +53,11 @@ export const descriptionOverrides: Readonly<Record<string, string>> = {
   '/docs/getting-started/overview':
     'What the Askr runtime owns, what your application owns, and which published packages the docs are written against.',
   '/docs/getting-started/installation':
-    'Run the CLI with npx or install it globally, check the Node version Askr needs, and confirm a scaffolded project starts.',
+    'Check the Node version Askr needs, run the CLI with npx, and confirm your project starts.',
   '/docs/getting-started/choose-a-starter':
-    'Compare the startkit, spa, ssr, ssg, and full-stack templates, or describe your product and let the CLI pick one.',
+    'Compare minimal, startkit, spa, ssr, ssg, and full-stack, or describe your product and let the CLI pick a template.',
   '/docs/getting-started/first-application':
-    'Scaffold a project, register a route, add a piece of state, and produce a real production build.',
+    'Run the minimal counter, follow its route and state updates, then test and build the app.',
   '/docs/getting-started/project-structure':
     'Where the composition root, routes, server boundary, and generated artifacts live in a scaffolded Askr project.',
   '/docs/getting-started/application-modes':
