@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vite-plus/test';
 
 function generatedStyleRegistryErrors(html: string, route: string): string[] {
   const generatedStyleClasses = new Set(
-    [...html.matchAll(/\b(ak-style-[a-z0-9]+)\b/g)].map((match) => match[1]!)
+    [...html.matchAll(/\b(ak-style-[a-z0-9]+)\b/gu)].map((match) => match[1]!)
   );
   const styleRegistries = [
     ...html.matchAll(
-      /<style\b[^>]*\bdata-askr-style-registry(?:="true")?[^>]*>([\s\S]*?)<\/style>/gi
+      /<style\b[^>]*\bdata-askr-style-registry(?:="true")?[^>]*>([\s\S]*?)<\/style>/giu
     ),
   ];
   if (styleRegistries.length !== 1) {

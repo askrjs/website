@@ -32,7 +32,7 @@ function route(
       has: (key) => key in query,
       toJSON: () => query,
     },
-    // askr 0.5.1 exposes parsed route search separately from raw query access.
+    // Parsed route search is separate from raw query access.
     search: {},
     hash,
     hasState: false,

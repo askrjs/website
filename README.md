@@ -3,8 +3,9 @@
 Hydrated Askr marketing and documentation site, generated with Vite Plus and
 the Askr CLI, then deployed to GitHub Pages.
 
-The website consumes published `@askrjs/*` packages from npm. Local builds and
-CI therefore validate the same package boundary used by GitHub Pages.
+Use Node.js 26 or later and npm 12. The website consumes published
+`@askrjs/*` packages from npm. Local builds and CI therefore validate the same
+package boundary used by GitHub Pages.
 
 ## Commands
 
@@ -15,7 +16,8 @@ CI therefore validate the same package boundary used by GitHub Pages.
 - `npm test` runs the unit tests; generated-output contracts run automatically
   after `npm run build`.
 - `npm run preview` serves `dist/` with `vp preview --outDir dist`.
-- `npm run analyze` runs Askr's framework-specific correctness analysis.
+- `npm run lint` runs `vp lint --deny-warnings` with the `@askrjs/lint` preset
+  and Oxlint's pedantic rules.
 - `npm run check` runs formatting, lint, typecheck, tests, and the production
   build.
 

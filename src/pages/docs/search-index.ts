@@ -1,4 +1,5 @@
 import { apiManifest } from './api-manifest';
+import { apiRoute } from './api-route';
 import { apiSymbolSets } from './api-snapshot';
 import { docsSearchRecords } from './catalog';
 import type { DocsSearchRecord } from './types';
@@ -6,8 +7,7 @@ import type { DocsSearchRecord } from './types';
 export const completeSearchIndex: readonly DocsSearchRecord[] = [
   ...docsSearchRecords,
   ...apiManifest.flatMap((entrypoint) => {
-    const route =
-      `/docs/reference/api/${entrypoint.packageName.slice('@askrjs/'.length)}/${entrypoint.slug}` as `/docs${string}`;
+    const route = apiRoute(entrypoint);
     return apiSymbolSets[entrypoint.symbolSet].map((symbol) => ({
       route,
       anchor: symbol.anchor,
@@ -20,10 +20,10 @@ export const completeSearchIndex: readonly DocsSearchRecord[] = [
 ];
 
 export function searchDocs(query: string, limit = 24) {
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  if (!terms.length) return [];
+  const terms = query.toLowerCase().trim().split(/\s+/u).filter(Boolean);
+  if (terms.length === 0) return [];
   return completeSearchIndex
-    .map((record) => {
+    .flatMap((record) => {
       const title = record.title.toLowerCase();
       const haystack = [
         record.title,
@@ -33,7 +33,7 @@ export function searchDocs(query: string, limit = 24) {
       ]
         .join(' ')
         .toLowerCase();
-      if (!terms.every((term) => haystack.includes(term))) return undefined;
+      if (!terms.every((term) => haystack.includes(term))) return [];
       const score = terms.reduce(
         (total, term) =>
           total +
@@ -46,11 +46,8 @@ export function searchDocs(query: string, limit = 24) {
                 : 1),
         0
       );
-      return { record, score };
+      return [{ record, score }];
     })
-    .filter((value): value is { record: DocsSearchRecord; score: number } =>
-      Boolean(value)
-    )
     .sort(
       (left, right) =>
         right.score - left.score ||

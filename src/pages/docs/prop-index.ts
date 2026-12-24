@@ -44,6 +44,7 @@ export const componentPropNames: Readonly<Record<string, readonly string[]>> = {
     'ZoomProps',
   ],
   '@askrjs/monaco': ['MonacoEditorProps'],
+  '@askrjs/monaco/explicit': ['MonacoEditorProps'],
   '@askrjs/themes/components': [
     'AlertProps',
     'AspectRatioAsChildProps',
@@ -97,6 +98,8 @@ export const componentPropNames: Readonly<Record<string, readonly string[]>> = {
     'InputGroupTextAsChildProps',
     'InputGroupTextProps',
     'MetaStripProps',
+    'MotionListProps',
+    'MotionProps',
     'NavbarProps',
     'NavBrandProps',
     'NavDropdownProps',
@@ -475,6 +478,7 @@ export const componentPropNames: Readonly<Record<string, readonly string[]>> = {
     'TooltipTriggerAsChildProps',
     'TooltipTriggerProps',
   ],
+  '@askrjs/themes/motion': ['MotionListProps', 'MotionProps'],
   '@askrjs/ui': [
     'AccordionContentAsChildProps',
     'AccordionContentOwnProps',
@@ -625,6 +629,9 @@ export const componentPropNames: Readonly<Record<string, readonly string[]>> = {
     'MenuProps',
     'MenuSeparatorAsChildProps',
     'MenuSeparatorProps',
+    'MotionListProps',
+    'MotionPresenceProps',
+    'MotionScopeProps',
     'OverlayHostProps',
     'PopoverCloseAsChildProps',
     'PopoverCloseProps',
@@ -1022,6 +1029,11 @@ export const componentPropNames: Readonly<Record<string, readonly string[]>> = {
     'MenuProps',
     'MenuSeparatorAsChildProps',
     'MenuSeparatorProps',
+  ],
+  '@askrjs/ui/motion': [
+    'MotionListProps',
+    'MotionPresenceProps',
+    'MotionScopeProps',
   ],
   '@askrjs/ui/menubar': [
     'MenubarContentAsChildProps',

@@ -27,8 +27,7 @@ Import a named logo from the package root:
 import { GitHubLogo, GoogleLogo } from '@askrjs/logos';
 ```
 
-Root imports support tree shaking. The 0.5 migration removes individual logo
-subpaths and factory helpers. Use `IconBase` and `IconProps` from
+Root imports support tree shaking. Use `IconBase` and `IconProps` from
 `@askrjs/askr/foundations/icon` for custom marks and prop annotations. The package
 has no runtime logo registry or string-selected logo component.
 

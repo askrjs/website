@@ -94,9 +94,7 @@ function DocsNavigation({ close }: { close?: () => void }) {
   const section =
     docsSections.find((candidate) => candidate.label === page?.navGroup) ??
     docsSections[0];
-  const groups = [
-    ...new Set(section.pages.map((item) => item.navSection ?? section.label)),
-  ];
+  const { groups } = section;
 
   return (
     <SidebarContent as="nav" aria-label="Documentation navigation">
@@ -131,7 +129,7 @@ function DocsNavigation({ close }: { close?: () => void }) {
 function TableOfContents() {
   const page = docsByRoute.get(resolveDocsRoute(currentRoute()));
   const headings = page ? docsTableOfContents(page) : [];
-  if (!headings.length) return null;
+  if (headings.length === 0) return null;
 
   return <TableOfContentsLinks headings={headings} />;
 }

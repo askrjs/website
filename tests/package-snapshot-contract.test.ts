@@ -79,9 +79,9 @@ function exportedTypesTarget(value: unknown): string | undefined {
 
 function anchorFor(value: string): string {
   return value
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/[^a-zA-Z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+    .replaceAll(/([a-z0-9])([A-Z])/gu, '$1-$2')
+    .replaceAll(/[^a-zA-Z0-9]+/gu, '-')
+    .replaceAll(/^-|-$/gu, '')
     .toLowerCase();
 }
 
@@ -91,7 +91,7 @@ function namedLines(source: string, heading: string): string[] {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((line) => line.split(/\s{2,}/)[0]!);
+    .map((line) => line.split(/\s{2,}/u)[0]!);
 }
 
 function deriveInstalledContract(): MutableContract {
@@ -100,7 +100,7 @@ function deriveInstalledContract(): MutableContract {
     readFileSync(resolve(root, 'package-lock.json'), 'utf8')
   ) as PackageLock;
   const installedPackageNames = Object.keys(packageLock.packages)
-    .filter((path) => /^node_modules\/@askrjs\/[^/]+$/.test(path))
+    .filter((path) => /^node_modules\/@askrjs\/[^/]+$/u.test(path))
     .map((path) => path.slice('node_modules/'.length))
     .sort();
   const installedManifests = new Map(
@@ -116,9 +116,7 @@ function deriveInstalledContract(): MutableContract {
   );
 
   const entrypoints: Entrypoint[] = [];
-  for (const packageName of installedPackageNames.filter(
-    (name) => name !== '@askrjs/cli'
-  )) {
+  for (const packageName of installedPackageNames) {
     const manifest = installedManifests.get(packageName)!;
     const packageDirectory = resolve(root, 'node_modules', packageName);
     for (const [subpath, target] of Object.entries(manifest.exports ?? {})) {
@@ -148,19 +146,24 @@ function deriveInstalledContract(): MutableContract {
     }
   );
   const checker = program.getTypeChecker();
+  const printer = ts.createPrinter({ removeComments: true });
   const symbolSets: MutableContract['apiSymbolSets'] = {};
   const symbolSetNames = new Map<string, string>();
 
-  function signatureFor(symbol: ts.Symbol): string {
-    const resolved =
-      symbol.flags & ts.SymbolFlags.Alias
-        ? checker.getAliasedSymbol(symbol)
-        : symbol;
+  function signatureFor(resolved: ts.Symbol): string {
     const declaration = resolved.valueDeclaration ?? resolved.declarations?.[0];
-    if (!declaration) return symbol.name;
+    if (!declaration) return resolved.name;
     try {
-      if (ts.isTypeAliasDeclaration(declaration)) {
-        return `${resolved.name}: ${declaration.type.getText(declaration.getSourceFile())}`;
+      if (
+        ts.isTypeAliasDeclaration(declaration) ||
+        ts.isInterfaceDeclaration(declaration) ||
+        ts.isModuleDeclaration(declaration)
+      ) {
+        return printer.printNode(
+          ts.EmitHint.Unspecified,
+          declaration,
+          declaration.getSourceFile()
+        );
       }
       const type = checker.getTypeOfSymbolAtLocation(resolved, declaration);
       const rendered = checker.typeToString(
@@ -171,11 +174,11 @@ function deriveInstalledContract(): MutableContract {
       );
       return `${resolved.name}: ${rendered}`;
     } catch {
-      return symbol.name;
+      return resolved.name;
     }
   }
 
-  function documentationFor(symbol: ts.Symbol): {
+  function documentationFor(resolved: ts.Symbol): {
     summary?: string;
     remarks?: string;
     tags?: Record<string, string[]>;
@@ -186,10 +189,6 @@ function deriveInstalledContract(): MutableContract {
       tags?: Record<string, string[]>;
     }>;
   } {
-    const resolved =
-      symbol.flags & ts.SymbolFlags.Alias
-        ? checker.getAliasedSymbol(symbol)
-        : symbol;
     const summary = ts
       .displayPartsToString(resolved.getDocumentationComment(checker))
       .trim();
@@ -233,14 +232,16 @@ function deriveInstalledContract(): MutableContract {
               name,
               summary: memberSummary,
               signature: member.getText(member.getSourceFile()),
-              ...(Object.keys(memberTags).length ? { tags: memberTags } : {}),
+              ...(Object.keys(memberTags).length > 0
+                ? { tags: memberTags }
+                : {}),
             },
           ];
         })
       : undefined;
     const packageDirectoryMatch = declaration
       ?.getSourceFile()
-      .fileName.match(/node_modules[\\/](@askrjs[\\/][^\\/]+)/);
+      .fileName.match(/node_modules[\\/](@askrjs[\\/][^\\/]+)/u);
     const resolvedProps =
       declaration && resolved.name.endsWith('Props')
         ? checker
@@ -291,7 +292,7 @@ function deriveInstalledContract(): MutableContract {
                   name: property.name,
                   summary: propertySummary,
                   signature: `${property.name}${property.flags & ts.SymbolFlags.Optional ? '?' : ''}: ${renderedType};`,
-                  ...(Object.keys(propertyTags).length
+                  ...(Object.keys(propertyTags).length > 0
                     ? { tags: propertyTags }
                     : {}),
                 },
@@ -303,7 +304,7 @@ function deriveInstalledContract(): MutableContract {
     return {
       ...(summary ? { summary } : {}),
       ...(tags.remarks?.length ? { remarks: tags.remarks.join('\n') } : {}),
-      ...(Object.keys(tags).length ? { tags } : {}),
+      ...(Object.keys(tags).length > 0 ? { tags } : {}),
       ...(members?.length ? { members } : {}),
     };
   }
@@ -319,15 +320,25 @@ function deriveInstalledContract(): MutableContract {
             .getExportsOfModule(moduleSymbol)
             .filter((symbol) => symbol.name !== 'default')
             .map((symbol) => {
+              const resolved =
+                symbol.flags & ts.SymbolFlags.Alias
+                  ? checker.getAliasedSymbol(symbol)
+                  : symbol;
+              const typeExport = symbol.declarations?.some(
+                (item) =>
+                  ts.isExportSpecifier(item) &&
+                  (item.isTypeOnly || item.parent.parent.isTypeOnly)
+              );
               const baseAnchor = anchorFor(symbol.name) || 'export';
               const count = usedAnchors.get(baseAnchor) ?? 0;
               usedAnchors.set(baseAnchor, count + 1);
               return {
                 name: symbol.name,
                 anchor: count === 0 ? baseAnchor : `${baseAnchor}-${count + 1}`,
-                signature: signatureFor(symbol),
-                typeOnly: !symbol.valueDeclaration,
-                ...documentationFor(symbol),
+                signature: signatureFor(resolved),
+                typeOnly:
+                  typeExport || !(resolved.flags & ts.SymbolFlags.Value),
+                ...documentationFor(resolved),
               };
             })
             .sort((left, right) => left.name.localeCompare(right.name))
@@ -368,7 +379,9 @@ function deriveInstalledContract(): MutableContract {
     cli: {
       version: cliManifest.version,
       commands: namedLines(help.stdout, 'Commands'),
-      templates: (createHelp.stdout.match(/Templates:\n\s+([^\n]+)/)?.[1] ?? '')
+      templates: (
+        createHelp.stdout.match(/Templates:\n\s+([^\n]+)/u)?.[1] ?? ''
+      )
         .split(',')
         .map((value) => value.trim())
         .filter(Boolean),
@@ -406,7 +419,7 @@ function propIndex(contract: MutableContract): Record<string, string[]> {
           (symbol) => symbol.name.endsWith('Props') && symbol.members?.length
         )
         .map((symbol) => symbol.name);
-      return names.length ? [[entrypoint.importName, names]] : [];
+      return names.length > 0 ? [[entrypoint.importName, names]] : [];
     })
   );
 }

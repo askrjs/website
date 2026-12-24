@@ -23,14 +23,14 @@ describe('generated output', () => {
   it('should publish the LLM documentation index at the site root', () => {
     const llms = readFileSync(resolve(dist, 'llms.txt'), 'utf8');
 
-    expect(llms).toMatch(/^# Askr\n\n> /);
+    expect(llms).toMatch(/^# Askr\n\n> /u);
     expect(llms).toContain('https://askrjs.com/docs/getting-started/index.md');
     expect(llms).toContain('https://askrjs.com/docs/reference/index.md');
     expect(llms).toContain('https://askrjs.com/llms-full.txt');
     expect(llms).toContain('https://github.com/askrjs/askr');
 
     const full = readFileSync(resolve(dist, 'llms-full.txt'), 'utf8');
-    expect(full).toMatch(/^# Askr Documentation Corpus\n\n> /);
+    expect(full).toMatch(/^# Askr Documentation Corpus\n\n> /u);
     expect(full).toBe(renderLlmsFull());
     const markdownFiles = readdirSync(resolve(dist, 'docs'), {
       recursive: true,
@@ -40,10 +40,10 @@ describe('generated output', () => {
     expect(markdownFiles).toHaveLength(docsCatalog.length);
 
     for (const match of llms.matchAll(
-      /\]\(https:\/\/askrjs\.com\/([^)]+)\)/g
+      /\]\(https:\/\/askrjs\.com\/([^)]+)\)/gu
     )) {
       const path = match[1]!;
-      const outputPath = /\.[a-z0-9]+$/i.test(path)
+      const outputPath = /\.[a-z0-9]+$/iu.test(path)
         ? resolve(dist, path)
         : resolve(dist, path, 'index.html');
       expect(existsSync(outputPath), path).toBe(true);
@@ -129,7 +129,7 @@ describe('generated output', () => {
       const html = readFileSync(resolve(dist, file), 'utf8');
       expect(html, file).toContain('G-TXZTWQFV59');
       expect(html, file).toContain('send_page_view: false');
-      expect(html.match(/gtag\('config', 'G-TXZTWQFV59'/g), file).toHaveLength(
+      expect(html.match(/gtag\('config', 'G-TXZTWQFV59'/gu), file).toHaveLength(
         1
       );
       expect(html, file).not.toContain("gtag('event', 'page_view'");

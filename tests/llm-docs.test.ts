@@ -29,7 +29,8 @@ describe('LLM documentation artifacts', () => {
       expect(markdown, page.route).toBeDefined();
       expect(markdown, page.route).toMatch(
         new RegExp(
-          `^# ${markdownProse(page.title).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n`
+          `^# ${markdownProse(page.title).replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\n`,
+          'u'
         )
       );
       expect(markdown, page.route).toContain(markdownProse(page.description));
@@ -63,6 +64,10 @@ describe('LLM documentation artifacts', () => {
         if (guide) {
           expect(markdown, `${page.route} example`).toContain(guide.code);
         }
+        for (const example of guide?.themed ?? []) {
+          expect(markdown, page.route).toContain(`### ${example.title}`);
+          expect(markdown, page.route).toContain(example.code);
+        }
       }
     }
   });
@@ -92,7 +97,7 @@ describe('LLM documentation artifacts', () => {
 
   it('should combine the complete ordered corpus with Markdown links', () => {
     const full = renderLlmsFull();
-    expect(full).toMatch(/^# Askr Documentation Corpus\n\n> /);
+    expect(full).toMatch(/^# Askr Documentation Corpus\n\n> /u);
     expect(full).toContain('https://askrjs.com/llms.txt');
     for (const page of docsCatalog) {
       expect(full, page.route).toContain(
@@ -108,7 +113,7 @@ describe('LLM documentation artifacts', () => {
     for (const [source, markdown] of artifacts) {
       const links = [
         ...markdown.matchAll(
-          /\]\(https:\/\/askrjs\.com\/([^)]+\.(?:md|txt))\)/g
+          /\]\(https:\/\/askrjs\.com\/([^)]+\.(?:md|txt))\)/gu
         ),
       ];
       for (const link of links) {

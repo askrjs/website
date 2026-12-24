@@ -214,6 +214,11 @@ canvas {
 
 .site-header [data-slot='navbar'] {
   min-height: 3.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.site-header [data-slot='nav-group'] {
+  grid-column: 2;
 }
 
 .site-docs-link {
@@ -1265,7 +1270,36 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
   font-family: var(--ak-font-family-mono, ui-monospace, monospace);
   font-size: 0.9rem;
   line-height: 1.75;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sample-keyword {
+  color: #7943aa;
+}
+
+.sample-string {
+  color: #086b56;
+}
+
+.sample-name {
+  color: #1655a4;
+}
+
+.sample-comment {
+  color: var(--docs-color-text-secondary);
+}
+
+html[data-theme='dark'] .sample-keyword {
+  color: #cfadff;
+}
+
+html[data-theme='dark'] .sample-string {
+  color: #84d9bd;
+}
+
+html[data-theme='dark'] .sample-name {
+  color: #91c6ff;
 }
 
 @media (max-width: 48rem) {
@@ -1773,6 +1807,39 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
   line-height: 1.75;
 }
 
+.api-symbol__summary a,
+.api-symbol__remarks a,
+.api-symbol__members a,
+.api-table td a {
+  color: var(--ak-color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--ak-color-text-muted);
+  text-underline-offset: 0.2em;
+}
+
+.api-symbol:target {
+  border-color: var(--ak-color-text-muted);
+}
+
+.api-symbol__members {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+
+.api-symbol__members > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.7rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--ak-color-border);
+  overflow-wrap: anywhere;
+}
+
+.api-symbol__members dd {
+  margin: 0;
+  color: var(--docs-color-text-secondary);
+}
+
 .api-symbol h3 span {
   padding: 0.12rem 0.35rem;
   border-radius: 0.25rem;
@@ -1792,9 +1859,12 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
   color: var(--ak-color-text);
   font-size: 0.8rem;
   line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .api-symbol pre code {
+  display: block;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1808,6 +1878,29 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
 
 .component-demo > p {
   color: var(--docs-color-text-secondary);
+}
+
+.component-demo > h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.component-demo__source summary {
+  padding-block: 0.65rem;
+  cursor: pointer;
+  color: var(--ak-color-text);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.component-demo__source summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.component-demo__source .code-block {
+  margin-top: 0;
 }
 
 .component-demo__surface {
@@ -1913,11 +2006,9 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
 
   .site-header [data-slot='nav-brand'] {
     min-width: 0;
-    flex: 1;
   }
 
   .site-header [data-slot='nav-group'] {
-    flex: 0 0 auto;
     gap: 0.125rem;
   }
 
@@ -2053,11 +2144,14 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
   font-weight: 500;
 }
 
-.landing-install pre {
+.landing-install__command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   max-width: 100%;
   margin: 0.65rem 0 0;
-  padding: 0.9rem 1rem;
-  overflow-x: auto;
+  padding: 0.55rem 0.65rem 0.55rem 1rem;
   border: 1px solid var(--ak-color-border);
   border-radius: 0.5rem;
   background: var(--ak-color-surface);
@@ -2066,11 +2160,38 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
 
 .landing-install code,
 .landing-example code {
+  display: block;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: transparent;
   font-family: var(--ak-font-family-mono);
   font-size: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.landing-copy {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--docs-color-text-secondary);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.landing-copy:hover {
+  background: var(--ak-color-surface-muted);
+}
+
+.landing-copy:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .landing-hero__note {
@@ -2082,38 +2203,42 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
 .landing-example {
   min-width: 0;
   width: 100%;
+  margin: 0;
   overflow: hidden;
   border: 1px solid var(--ak-color-border);
   border-radius: 0.8rem;
   background: var(--ak-color-surface);
 }
 
-.landing-example__header {
+.landing-example__header,
+.landing-example__preview {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--ak-color-border);
+  padding: 0.6rem 0.75rem 0.6rem 1.25rem;
   color: var(--docs-color-text-secondary);
   font-size: 0.8rem;
+}
+
+.landing-example__header {
+  border-bottom: 1px solid var(--ak-color-border);
+  font-family: var(--ak-font-family-mono);
 }
 
 .landing-example pre {
   margin: 0;
-  padding: 1.5rem 1.25rem;
+  padding: 1.2rem 1.25rem;
   overflow-x: auto;
   font-size: 0.8rem;
-  line-height: 1.85;
+  line-height: 1.65;
 }
 
-.landing-example > p {
-  margin: 0;
-  padding: 1rem 1.25rem;
+.landing-example__preview {
+  padding: 0.85rem 1.25rem;
   border-top: 1px solid var(--ak-color-border);
-  color: var(--docs-color-text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.6;
+  background: var(--ak-color-bg);
 }
 
 .landing-paths {
@@ -2201,7 +2326,35 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
 }
 
 @media (max-width: 36rem) {
+  .landing-example {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .landing-example__preview {
+    order: -1;
+    border-top: 0;
+    border-bottom: 1px solid var(--ak-color-border);
+  }
+
+  .landing-example pre {
+    padding-inline: 1rem;
+    font-size: 0.76rem;
+    line-height: 1.6;
+  }
+
+  .api-symbol__members > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
   .landing-paths__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 23rem) {
+  .landing-hero h1 {
+    font-size: clamp(1.9rem, 9.5vw, 2.2rem);
   }
 }

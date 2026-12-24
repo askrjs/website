@@ -78,7 +78,7 @@ export function SiteHeader() {
             <DocsSearch />
             <Button asChild variant="ghost" size="icon">
               <a
-                href="https://github.com/askrjs"
+                href="https://github.com/askrjs/askr"
                 aria-label="Askr on GitHub"
                 title="GitHub"
               >
