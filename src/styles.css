@@ -41,6 +41,16 @@ html {
   scroll-behavior: auto;
 }
 
+html:has([data-slot='dialog-overlay'][data-state='open']) {
+  overflow-y: hidden;
+}
+
+@media (min-width: 48rem) and (pointer: fine) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
 /* Direct document navigations and reloads can still occur outside the SPA.
    Where the browser supports the View Transitions API, keep the old document
    on screen while the new one is ready instead of flashing through a blank
@@ -1215,7 +1225,7 @@ html[data-theme='dark'] .github-mark img.github-mark__dark {
   margin-top: 2.5rem;
 }
 
-.docs-article h2 {
+.docs-article h2.anchored-heading {
   margin: 0 0 1rem;
   font-family: var(--ak-font-family-body);
   font-size: 1.4rem;
