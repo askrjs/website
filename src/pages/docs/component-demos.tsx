@@ -1,11 +1,11 @@
 import { state } from '@askrjs/askr';
 import type { JSX } from '@askrjs/askr/jsx-runtime';
+import { ArchiveIcon, ListFilterIcon } from '@askrjs/lucide';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Button,
   Calendar,
   Combobox,
   ComboboxInput,
@@ -106,12 +106,8 @@ function RadioDemo() {
   return (
     <DemoFrame>
       <RadioGroup value={value()} onValueChange={value.set} aria-label="Plan">
-        <label>
-          <RadioGroupItem value="team" /> Team
-        </label>
-        <label>
-          <RadioGroupItem value="business" /> Business
-        </label>
+        <RadioGroupItem value="team">Team</RadioGroupItem>
+        <RadioGroupItem value="business">Business</RadioGroupItem>
       </RadioGroup>
     </DemoFrame>
   );
@@ -120,8 +116,9 @@ function PopoverDemo() {
   return (
     <DemoFrame>
       <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">Filters</Button>
+        <PopoverTrigger data-variant="ghost">
+          <ListFilterIcon aria-hidden="true" />
+          Filters
         </PopoverTrigger>
         <PopoverContent>Filter projects by status.</PopoverContent>
       </Popover>
@@ -132,8 +129,9 @@ function TooltipDemo() {
   return (
     <DemoFrame>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button aria-label="Archive project">Archive</Button>
+        <TooltipTrigger class="btn btn-outline" aria-label="Archive project">
+          <ArchiveIcon aria-hidden="true" />
+          Archive
         </TooltipTrigger>
         <TooltipContent>Move this project to the archive.</TooltipContent>
       </Tooltip>

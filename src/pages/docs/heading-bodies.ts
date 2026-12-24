@@ -606,7 +606,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       '`DialogContent` accepts `role` set to `dialog` or `alertdialog`, and wires up `aria-modal`, `aria-labelledby` from `DialogTitle`, and `aria-describedby` from `DialogDescription` automatically. Escape closes the dialog through `onEscapeKeyDown`, and clicking outside the content fires `onPointerDownOutside`/`onInteractOutside`; both are overridable if you need to intercept the close, and `onDismiss` fires as the common exit hook regardless of which path triggered it. Focus moves into the content on open and returns to the trigger on close.',
     'live-examples':
-      'Open Rename project, change the text, then press Escape or choose Cancel. Reopen the dialog to see the original name. Save changes to update the title and return focus to the trigger.',
+      'Open Rename project, change the text, then press Escape or choose Cancel. Reopen the dialog to see the original name. Save changes to update the title and return focus to the trigger. The `btn btn-outline` classes style the trigger button directly.',
     purpose:
       "Trapping focus and blocking interaction with everything behind it is what Dialog does at its core, forcing the user to either act or dismiss before continuing. Reach for it when a task needs undivided attention — a form, a confirmation step, a detail view — and letting the user ignore it and keep scrolling would be the wrong call. When the content is purely informational and doesn't need to block the rest of the page, Popover is the better fit.",
     'related-pages':
@@ -1213,7 +1213,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Tooltip content exposes role="tooltip", and the trigger references it through aria-describedby. Verify opening from focus and hover, closing on blur or pointer exit, and cleanup when the trigger is removed.',
     'live-examples':
-      'A minimal tooltip is a `Tooltip` wrapping a `TooltipTrigger` and a `TooltipContent` inside `TooltipPortal`, with the trigger set to whatever element the hint describes — commonly an icon `Button`. Toggling `side` and `align` on `TooltipContent` is the fastest way to see how the positioning engine reacts to different anchor placements before wiring up real content.',
+      'Hover over Archive or focus it with the keyboard to show the hint. `TooltipTrigger` renders a button, so you can apply the theme’s `btn btn-outline` classes directly. Try changing `side` and `align` on `TooltipContent` to move the hint around the trigger.',
     purpose:
       "Tooltip shows a short hint tied to an element, opened by hover or keyboard focus rather than a click. It's the right choice for a one-line label or clarification an icon button needs; once the content grows into something a user has to read or interact with, reach for Popover or Hover Card instead. Because it opens on focus, it also doubles as an accessible-name fallback for icon-only triggers.",
     'related-pages':

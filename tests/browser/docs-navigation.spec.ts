@@ -180,6 +180,33 @@ test('themed previews keep their interactions and source together', async ({
   ).toHaveCount(0);
 });
 
+test('example triggers retain themed button styles and interactions', async ({
+  page,
+}) => {
+  await page.goto('/docs/components/dialog');
+  const rename = page.getByRole('button', { name: 'Rename project' });
+  await expect(rename).toHaveCSS('border-top-style', 'solid');
+  await rename.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(rename).toBeFocused();
+
+  await page.goto('/docs/components/tooltip');
+  const archive = page.getByRole('button', { name: 'Archive project' });
+  await expect(archive).toHaveCSS('border-top-style', 'solid');
+  await archive.hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+
+  await page.goto('/docs/components/tabs');
+  const delivery = page.getByRole('tab', { name: 'Delivery' });
+  await expect(delivery).toHaveCSS('cursor', 'pointer');
+  await expect(delivery).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await delivery.click();
+  await expect(delivery).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toContainText('Packed');
+});
+
 test('API descriptions link to documented symbols and show interface fields', async ({
   page,
 }) => {

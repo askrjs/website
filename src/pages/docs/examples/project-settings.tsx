@@ -31,9 +31,7 @@ export function ProjectSettings() {
           setOpen(next);
         }}
       >
-        <DialogTrigger asChild>
-          <Button variant="outline">Rename project</Button>
-        </DialogTrigger>
+        <DialogTrigger class="btn btn-outline">Rename project</DialogTrigger>
         <DialogContent>
           <DialogTitle>Rename project</DialogTitle>
           <DialogDescription>
@@ -60,9 +58,7 @@ export function ProjectSettings() {
                 />
               </Field>
               <Block direction="row" justify="end" gap="sm">
-                <DialogClose asChild>
-                  <Button variant="outline">Cancel</Button>
-                </DialogClose>
+                <DialogClose>Cancel</DialogClose>
                 <Button
                   type="submit"
                   variant="primary"

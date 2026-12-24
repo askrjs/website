@@ -136,10 +136,10 @@ function componentGuide(page: DocsPageDefinition): UsageGuideDefinition {
     ],
     [
       /Structures|Portals and Layers|Focus and Dismissal|Interaction Policies/u,
-      `import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from '@askrjs/themes/components';
+      `import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@askrjs/themes/components';
 
 <Dialog>
-  <DialogTrigger asChild><Button>Open settings</Button></DialogTrigger>
+  <DialogTrigger class="btn btn-outline">Open settings</DialogTrigger>
   <DialogContent>
     <DialogTitle>Project settings</DialogTitle>
     <ProjectSettings />
@@ -213,11 +213,15 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
     ],
     [
       /^Tooltip$/u,
-      `import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@askrjs/themes/components';
+      `import { ArchiveIcon } from '@askrjs/lucide';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@askrjs/themes/components';
 
 <Tooltip>
-  <TooltipTrigger asChild><Button aria-label="Archive project">Archive</Button></TooltipTrigger>
-  <TooltipContent>Move this project to the archive</TooltipContent>
+  <TooltipTrigger class="btn btn-outline" aria-label="Archive project">
+    <ArchiveIcon aria-hidden="true" />
+    Archive
+  </TooltipTrigger>
+  <TooltipContent>Move this project to the archive.</TooltipContent>
 </Tooltip>`,
     ],
     [
@@ -326,11 +330,11 @@ const Editor = await loadEditor();`,
     ],
     [
       /Radio Group/u,
-      `import { FieldLabel, RadioGroup, RadioGroupItem } from '@askrjs/themes/components';
+      `import { RadioGroup, RadioGroupItem } from '@askrjs/themes/components';
 
-<RadioGroup value={plan()} onValueChange={setPlan}>
-  <FieldLabel><RadioGroupItem value="team" /> Team</FieldLabel>
-  <FieldLabel><RadioGroupItem value="business" /> Business</FieldLabel>
+<RadioGroup value={plan()} onValueChange={setPlan} aria-label="Plan">
+  <RadioGroupItem value="team">Team</RadioGroupItem>
+  <RadioGroupItem value="business">Business</RadioGroupItem>
 </RadioGroup>`,
     ],
     [
@@ -347,10 +351,10 @@ const Editor = await loadEditor();`,
     ],
     [
       /^Alert Dialog$/u,
-      `import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Button } from '@askrjs/themes/components';
+      `import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from '@askrjs/themes/components';
 
 <AlertDialog>
-  <AlertDialogTrigger asChild><Button variant="destructive">Delete project</Button></AlertDialogTrigger>
+  <AlertDialogTrigger class="btn btn-destructive">Delete project</AlertDialogTrigger>
   <AlertDialogContent>
     <AlertDialogTitle>Delete project?</AlertDialogTitle>
     <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
@@ -361,10 +365,10 @@ const Editor = await loadEditor();`,
     ],
     [
       /^Sheet$/u,
-      `import { Button, Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@askrjs/themes/components';
+      `import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@askrjs/themes/components';
 
 <Sheet>
-  <SheetTrigger asChild><Button variant="outline">Open filters</Button></SheetTrigger>
+  <SheetTrigger class="btn btn-outline">Open filters</SheetTrigger>
   <SheetContent>
     <SheetTitle>Project filters</SheetTitle>
     <SheetDescription>Narrow the project list without leaving the page.</SheetDescription>
@@ -387,10 +391,14 @@ const Editor = await loadEditor();`,
     ],
     [
       /^Popover$/u,
-      `import { Button, Popover, PopoverContent, PopoverTrigger } from '@askrjs/themes/components';
+      `import { ListFilterIcon } from '@askrjs/lucide';
+import { Popover, PopoverContent, PopoverTrigger } from '@askrjs/themes/components';
 
 <Popover>
-  <PopoverTrigger asChild><Button variant="outline">Filters</Button></PopoverTrigger>
+  <PopoverTrigger data-variant="ghost">
+    <ListFilterIcon aria-hidden="true" />
+    Filters
+  </PopoverTrigger>
   <PopoverContent><ProjectFilters /></PopoverContent>
 </Popover>`,
     ],
@@ -493,7 +501,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
     </AccordionItem>
   </Accordion>
   <Collapsible open={detailsOpen()} onOpenChange={setDetailsOpen}>
-    <CollapsibleTrigger>Project details</CollapsibleTrigger>
+    <CollapsibleTrigger class="btn btn-outline">Project details</CollapsibleTrigger>
     <CollapsibleContent><ProjectDetails /></CollapsibleContent>
   </Collapsible>
 </>`,
@@ -864,10 +872,10 @@ const app = createApplication({ config });`,
     [
       /^Accessibility$/u,
       'Start with semantic elements and themed components, supply application labels and descriptions, then verify the complete task with keyboard and screen reader.',
-      `import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@askrjs/themes/components';
+      `import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@askrjs/themes/components';
 
 <Dialog>
-  <DialogTrigger asChild><Button>Delete project</Button></DialogTrigger>
+  <DialogTrigger class="btn btn-destructive">Delete project</DialogTrigger>
   <DialogContent>
     <DialogTitle>Delete project?</DialogTitle>
     <DialogDescription>This action cannot be undone.</DialogDescription>

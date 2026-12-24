@@ -26,22 +26,24 @@ export function OrderSummary() {
     <Block direction="column" gap="sm">
       <TabsList role="tablist" aria-label="Order #1042" onKeyDown={moveFocus}>
         <TabsTrigger
+          class="btn btn-ghost"
           role="tab"
           id="items-tab"
           aria-controls="items-panel"
           aria-selected={items}
-          data-state={items ? 'active' : 'inactive'}
+          data-active={items ? 'true' : 'false'}
           tabIndex={items ? 0 : -1}
           onClick={() => setTab('items')}
         >
           Items
         </TabsTrigger>
         <TabsTrigger
+          class="btn btn-ghost"
           role="tab"
           id="delivery-tab"
           aria-controls="delivery-panel"
           aria-selected={!items}
-          data-state={items ? 'inactive' : 'active'}
+          data-active={items ? 'false' : 'true'}
           tabIndex={items ? -1 : 0}
           onClick={() => setTab('delivery')}
         >
