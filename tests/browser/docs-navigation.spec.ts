@@ -180,6 +180,49 @@ test('themed previews keep their interactions and source together', async ({
   ).toHaveCount(0);
 });
 
+test('renaming a project keeps the example in place and restores focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/docs/components');
+  const example = page.locator('[data-component-demo="project-settings"]');
+  const rename = example.getByRole('button', { name: 'Rename project' });
+  await rename.evaluate((button) => button.scrollIntoView({ block: 'center' }));
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const triggerPosition = await rename.boundingBox();
+  await rename.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Rename project' });
+  const name = dialog.getByRole('textbox', { name: 'Project name' });
+  await expect(name).toBeFocused();
+  await expect(example.locator('[data-slot="dialog-overlay"]')).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+  expect(await rename.boundingBox()).toEqual(triggerPosition);
+  await name.fill('Draft');
+  await name.press('Home');
+  await name.pressSequentially('New ');
+  await expect(name).toHaveValue('New Draft');
+  await name.press('Escape');
+  await expect(rename).toBeFocused();
+  expect(await rename.boundingBox()).toEqual(triggerPosition);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+
+  await rename.press('Enter');
+  await expect(name).toHaveValue('Spring collection');
+  await name.fill('  ');
+  await expect(
+    dialog.getByRole('button', { name: 'Save changes' })
+  ).toBeDisabled();
+  await name.fill(' Summer collection ');
+  await name.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(
+    example.getByText('Summer collection', { exact: true })
+  ).toBeVisible();
+  await expect(rename).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+});
+
 test('example triggers retain themed button styles and interactions', async ({
   page,
 }) => {
