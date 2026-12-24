@@ -1,4 +1,5 @@
 import { state } from '@askrjs/askr';
+import type { JSX } from '@askrjs/askr/jsx-runtime';
 import {
   Accordion,
   AccordionContent,
@@ -6,16 +7,10 @@ import {
   AccordionTrigger,
   Button,
   Calendar,
-  Checkbox,
   Combobox,
   ComboboxInput,
   ComboboxList,
   ComboboxOption,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
   Dropdown,
   DropdownContent,
   DropdownItem,
@@ -25,17 +20,6 @@ import {
   PopoverTrigger,
   RadioGroup,
   RadioGroupItem,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Slider,
-  Switch,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
   Toast,
   ToastDescription,
   ToastHost,
@@ -44,47 +28,34 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@askrjs/themes/components';
+import { ProjectCard } from './examples/project-card';
+import { ProjectSettings } from './examples/project-settings';
+import { OrderSummary } from './examples/order-summary';
+import { OrderFilter } from './examples/order-filter';
+import { OrderDetails } from './examples/order-details';
+import { SeatEstimate } from './examples/seat-estimate';
+import { Notifications } from './examples/notifications';
+import { CartQuantity } from './examples/cart-quantity';
+import { DiscountCode } from './examples/discount-code';
+import type { ThemedExampleName } from './themed-examples';
 import type { ComponentDemoDefinition } from './types';
+
+export const themedPreviews: Record<ThemedExampleName, () => JSX.Element> = {
+  'project-card': ProjectCard,
+  'project-settings': ProjectSettings,
+  'order-summary': OrderSummary,
+  'order-filter': OrderFilter,
+  'order-details': OrderDetails,
+  'seat-estimate': SeatEstimate,
+  'cart-quantity': CartQuantity,
+  'discount-code': DiscountCode,
+  notifications: Notifications,
+};
 
 function DemoFrame({ children }: { children: any }) {
   return <div class="component-demo__surface">{children}</div>;
 }
 
-function DialogDemo() {
-  return (
-    <DemoFrame>
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button>Open dialog</Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogTitle>Project settings</DialogTitle>
-          <DialogDescription>
-            Changes are visible immediately.
-          </DialogDescription>
-          <Button>Save settings</Button>
-        </DialogContent>
-      </Dialog>
-    </DemoFrame>
-  );
-}
-function SelectDemo() {
-  const value = state('active');
-  return (
-    <DemoFrame>
-      <Select value={value()} onValueChange={value.set}>
-        <SelectTrigger aria-label="Project status">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="paused">Paused</SelectItem>
-          <SelectItem value="archived">Archived</SelectItem>
-        </SelectContent>
-      </Select>
-    </DemoFrame>
-  );
-}
 function ComboboxDemo() {
   const value = state('maya');
   return (
@@ -100,21 +71,6 @@ function ComboboxDemo() {
           <ComboboxOption value="sam">Sam</ComboboxOption>
         </ComboboxList>
       </Combobox>
-    </DemoFrame>
-  );
-}
-function TabsDemo() {
-  const value = state('overview');
-  return (
-    <DemoFrame>
-      <Tabs value={value()} onValueChange={value.set}>
-        <TabsList aria-label="Project sections">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="activity">Activity</TabsTrigger>
-        </TabsList>
-        <TabsContent value="overview">Project health is good.</TabsContent>
-        <TabsContent value="activity">No recent activity.</TabsContent>
-      </Tabs>
     </DemoFrame>
   );
 }
@@ -135,44 +91,6 @@ function AccordionDemo() {
           </AccordionContent>
         </AccordionItem>
       </Accordion>
-    </DemoFrame>
-  );
-}
-function SwitchDemo() {
-  const checked = state(false);
-  return (
-    <DemoFrame>
-      <Switch
-        checked={checked()}
-        onCheckedChange={checked.set}
-        aria-label="Public project"
-      />
-    </DemoFrame>
-  );
-}
-function SliderDemo() {
-  const value = state(42);
-  return (
-    <DemoFrame>
-      <Slider
-        aria-label="Capacity"
-        min={0}
-        max={100}
-        value={value()}
-        onValueChange={value.set}
-      />
-    </DemoFrame>
-  );
-}
-function CheckboxDemo() {
-  const checked = state(true);
-  return (
-    <DemoFrame>
-      <Checkbox
-        checked={checked()}
-        onCheckedChange={checked.set}
-        aria-label="Email updates"
-      />
     </DemoFrame>
   );
 }
@@ -228,8 +146,8 @@ function MenuDemo() {
       <Dropdown>
         <DropdownTrigger aria-label="Project actions">Actions</DropdownTrigger>
         <DropdownContent>
-          <DropdownItem onSelect={() => undefined}>Archive</DropdownItem>
-          <DropdownItem onSelect={() => undefined}>Duplicate</DropdownItem>
+          <DropdownItem onSelect={() => {}}>Archive</DropdownItem>
+          <DropdownItem onSelect={() => {}}>Duplicate</DropdownItem>
         </DropdownContent>
       </Dropdown>
     </DemoFrame>
@@ -258,7 +176,7 @@ function defineDemo(
     title,
     description,
     component,
-    load: async () => ({ default: component }),
+    load: () => Promise.resolve({ default: component }),
   };
 }
 
@@ -266,12 +184,12 @@ const demos: Record<string, ComponentDemoDefinition> = {
   Dialog: defineDemo(
     'Try Dialog',
     'Open and dismiss a modal while focus stays managed.',
-    DialogDemo
+    ProjectSettings
   ),
   Select: defineDemo(
     'Try Select',
     'Choose an option with keyboard navigation.',
-    SelectDemo
+    OrderFilter
   ),
   'Combobox and Command': defineDemo(
     'Try Combobox',
@@ -281,23 +199,23 @@ const demos: Record<string, ComponentDemoDefinition> = {
   Tabs: defineDemo(
     'Try Tabs',
     'Switch between panels without losing the active tab.',
-    TabsDemo
+    OrderSummary
   ),
   'Accordion and Collapsible': defineDemo(
     'Try Accordion',
     'Expand one panel at a time and inspect its state.',
     AccordionDemo
   ),
-  Switch: defineDemo('Try Switch', 'Toggle a boolean setting.', SwitchDemo),
+  Switch: defineDemo('Try Switch', 'Toggle a boolean setting.', Notifications),
   Slider: defineDemo(
     'Try Slider',
     'Adjust a value with pointer or keyboard input.',
-    SliderDemo
+    SeatEstimate
   ),
   Checkbox: defineDemo(
     'Try Checkbox',
     'Toggle an independent option.',
-    CheckboxDemo
+    Notifications
   ),
   'Calendar and Date Picker': defineDemo(
     'Try Calendar',

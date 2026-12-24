@@ -1,22 +1,13 @@
 import type { DocsPageDefinition } from './types';
+import { themedExamplesFor } from './themed-examples';
+import { cartExample } from '../example-source';
 
 const cli = '@askrjs/cli@latest';
 
 // Hand-written examples for routes where the generic topic example is not
 // specific enough. Read by both the page renderer and the table of contents.
 const routeExamples: Readonly<Record<string, string>> = {
-  '/docs': `import { state } from '@askrjs/askr';
-import { createSPA } from '@askrjs/askr/boot';
-import { createRouteRegistry, route } from '@askrjs/askr/router';
-
-function HomePage() {
-  const [count, setCount] = state(0);
-  return <button onClick={() => setCount((value) => value + 1)}>Count: {count()}</button>;
-}
-
-export const pageRegistry = createRouteRegistry(() => route('/', HomePage));
-
-await createSPA({ root: '#app', registry: pageRegistry });`,
+  '/docs': cartExample,
   '/docs/reference': `// Every public API is reached through a published entrypoint.
 // Reaching into dist/ or src/ is not supported and will break on upgrade.
 import { derive, state } from '@askrjs/askr';
@@ -36,9 +27,15 @@ import { Button } from '@askrjs/themes/components';  // styled components
 import { Dialog } from '@askrjs/ui';                 // headless behavior
 import { schema } from '@askrjs/schema';             // validation and OpenAPI
 import { createServerApp } from '@askrjs/server';    // HTTP boundary`,
-  '/docs/reference/glossary': `// The vocabulary on this page, as it appears in code.
-const [count, setCount] = state(0);        // state: a mutable fact you own
-const doubled = derive(() => count() * 2); // derived value: recomputed, never copied
+  '/docs/reference/glossary': `import { derive, state } from '@askrjs/askr';
+import { createRouteRegistry, route } from '@askrjs/askr/router';
+
+function ProjectPage() {
+  const [count, setCount] = state(0);
+  const doubled = derive(() => count() * 2);
+  return <button onClick={() => setCount(count() + 1)}>{doubled()}</button>;
+}
+
 const pageRegistry = createRouteRegistry(() => {
   route('/projects/{projectId}', ProjectPage); // route: a path plus its component
 });`,
@@ -52,13 +49,20 @@ function HomePage() {
 
 export const registry = createRouteRegistry(() => route('/', HomePage));`,
   '/docs/core-concepts/state-and-derived-values': `import { derive, state } from '@askrjs/askr';
+import { Block, Button, Text } from '@askrjs/themes/components';
+import '@askrjs/themes/default';
 
 export function OrderTotal() {
   const [quantity, setQuantity] = state(2);
   const [unitPrice] = state(12);
   const total = derive(() => quantity() * unitPrice());
 
-  return <button onClick={() => setQuantity((value) => value + 1)}>Total: {total()}</button>;
+  return (
+    <Block direction="row" gap="sm" align="center" wrap>
+      <Button onPress={() => setQuantity((value) => value + 1)}>Add a seat</Button>
+      <Text aria-live="polite">{quantity()} seats · \${total()} per month</Text>
+    </Block>
+  );
 }`,
   '/docs/routing/definitions-and-layouts': `const registry = createRouteRegistry(() => {
   group({ layout: AppLayout }, () => {
@@ -103,7 +107,8 @@ project.jsonSchema;`,
   .tool('lookup-project', { input: projectInput }, async (context, input) => {
     return { content: [{ type: 'text', text: await lookup(input.id) }] };
   });`,
-  '/docs/tooling/create': `npx ${cli} create startkit my-app
+  '/docs/tooling/create': `npx ${cli} create minimal my-counter
+npx ${cli} create startkit my-app
 npx ${cli} create --prompt "Authenticated operations dashboard"`,
 };
 
@@ -115,12 +120,13 @@ export type UsageGuideDefinition = {
   /** Only set when there is something page-specific to say. */
   intro?: string;
   code: string;
+  themed?: ReturnType<typeof themedExamplesFor>;
 };
 
 function componentGuide(page: DocsPageDefinition): UsageGuideDefinition {
   const examples: readonly [RegExp, string][] = [
     [
-      /^UI and Components$|Headless versus Themed|Composition and Accessibility|Theme Tokens|Customization/,
+      /Headless versus Themed|Composition and Accessibility|Customization/u,
       `import { Button, ThemeScope, ThemeToggle } from '@askrjs/themes/components';
 
 <ThemeScope defaultTheme="system" storageKey="app-theme">
@@ -129,7 +135,7 @@ function componentGuide(page: DocsPageDefinition): UsageGuideDefinition {
 </ThemeScope>`,
     ],
     [
-      /Structures|Portals and Layers|Focus and Dismissal|Interaction Policies/,
+      /Structures|Portals and Layers|Focus and Dismissal|Interaction Policies/u,
       `import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from '@askrjs/themes/components';
 
 <Dialog>
@@ -141,13 +147,14 @@ function componentGuide(page: DocsPageDefinition): UsageGuideDefinition {
 </Dialog>`,
     ],
     [
-      /Collections|Controlled State/,
+      /Collections/u,
       `import { state } from '@askrjs/askr';
 import { For } from '@askrjs/askr/control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@askrjs/themes/components';
 
 function ProjectStatusSelect() {
   const [status, setStatus] = state('active');
+  const statuses = [{ id: 'active', label: 'Active' }, { id: 'paused', label: 'Paused' }];
   return <Select value={status()} onValueChange={setStatus}>
     <SelectTrigger aria-label="Project status"><SelectValue /></SelectTrigger>
     <SelectContent>
@@ -159,7 +166,7 @@ function ProjectStatusSelect() {
 }`,
     ],
     [
-      /ARIA and Ref Utilities|Icon Contract/,
+      /ARIA and Ref Utilities|Icon Contract/u,
       `import { Button, Input } from '@askrjs/themes/components';
 import { SearchIcon } from '@askrjs/lucide';
 
@@ -170,7 +177,7 @@ import { SearchIcon } from '@askrjs/lucide';
 </>`,
     ],
     [
-      /Combobox and Command/,
+      /Combobox and Command/u,
       `import { For } from '@askrjs/askr/control';
 import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/themes/components';
 
@@ -184,7 +191,7 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
 </Combobox>`,
     ],
     [
-      /Calendar and Date Picker/,
+      /Calendar and Date Picker/u,
       `import { DatePicker, DatePickerInput } from '@askrjs/themes/components';
 
 <DatePicker value={dueDate()} onValueChange={setDueDate}>
@@ -192,7 +199,7 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
 </DatePicker>`,
     ],
     [
-      /Native Select and Input OTP/,
+      /Native Select and Input OTP/u,
       `import { InputOTP, InputOTPGroup, InputOTPSlot, NativeSelect } from '@askrjs/themes/components';
 
 <>
@@ -205,7 +212,7 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
 </>`,
     ],
     [
-      /^Tooltip$/,
+      /^Tooltip$/u,
       `import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@askrjs/themes/components';
 
 <Tooltip>
@@ -214,7 +221,7 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
 </Tooltip>`,
     ],
     [
-      /^Sidebar$/,
+      /^Sidebar$/u,
       `import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@askrjs/themes/components';
 
 <Sidebar>
@@ -226,7 +233,7 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
 </Sidebar>`,
     ],
     [
-      /Navbar and Navigation Menu/,
+      /Navbar and Navigation Menu/u,
       `import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@askrjs/themes/components';
 
 <NavigationMenu aria-label="Primary navigation">
@@ -237,7 +244,7 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
 </NavigationMenu>`,
     ],
     [
-      /Breadcrumb and Pagination/,
+      /Breadcrumb and Pagination/u,
       `import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@askrjs/themes/components';
 
 <Breadcrumb aria-label="Breadcrumb">
@@ -249,7 +256,7 @@ import { Combobox, ComboboxInput, ComboboxList, ComboboxOption } from '@askrjs/t
 </Breadcrumb>`,
     ],
     [
-      /Scroll Area/,
+      /Scroll Area/u,
       `import { For } from '@askrjs/askr/control';
 import { ScrollArea, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from '@askrjs/themes/components';
 
@@ -263,7 +270,7 @@ import { ScrollArea, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } 
 </ScrollArea>`,
     ],
     [
-      /Alert, Badge, Empty, Skeleton, Spinner, and Stat/,
+      /Alert, Badge, Empty, Skeleton, Spinner, and Stat/u,
       `import { Alert, AlertDescription, AlertTitle, Badge, Empty, EmptyDescription, EmptyTitle, Spinner } from '@askrjs/themes/components';
 
 {query.pending ? <Spinner aria-label="Loading projects" /> :
@@ -272,7 +279,7 @@ import { ScrollArea, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } 
  <Badge>{query.data.length} active</Badge>}`,
     ],
     [
-      /Monaco Editor/,
+      /Monaco Editor/u,
       `import { MonacoEditor } from '@askrjs/monaco';
 
 // MonacoEditorProps has no onChange — subscribe to edits through onMount
@@ -287,7 +294,7 @@ import { ScrollArea, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } 
 />`,
     ],
     [
-      /Icons and Logos|Lucide Gallery/,
+      /Icons and Logos|Lucide Gallery/u,
       `import { GitHubLogo } from '@askrjs/logos';
 import { SearchIcon } from '@askrjs/lucide';
 
@@ -297,7 +304,7 @@ import { SearchIcon } from '@askrjs/lucide';
 </>`,
     ],
     [
-      /^Integrations$/,
+      /^Integrations$/u,
       `async function loadEditor() {
   const { MonacoEditor } = await import('@askrjs/monaco');
   return MonacoEditor;
@@ -307,16 +314,7 @@ import { SearchIcon } from '@askrjs/lucide';
 const Editor = await loadEditor();`,
     ],
     [
-      /Button/,
-      `import { Button, ButtonGroup } from '@askrjs/themes/components';
-
-<ButtonGroup>
-  <Button variant="outline" type="button">Cancel</Button>
-  <Button type="submit">Save project</Button>
-</ButtonGroup>`,
-    ],
-    [
-      /Input|Textarea|Form, Label, Field/,
+      /Textarea/u,
       `import { Button, Field, FieldHint, FieldLabel, Input } from '@askrjs/themes/components';
 
 <Field>
@@ -327,16 +325,7 @@ const Editor = await loadEditor();`,
 </Field>`,
     ],
     [
-      /Checkbox/,
-      `import { Checkbox, Field, FieldLabel } from '@askrjs/themes/components';
-
-<Field>
-  <Checkbox id="email-updates" checked={enabled()} onCheckedChange={setEnabled} />
-  <FieldLabel htmlFor="email-updates">Email project updates</FieldLabel>
-</Field>`,
-    ],
-    [
-      /Radio Group/,
+      /Radio Group/u,
       `import { FieldLabel, RadioGroup, RadioGroupItem } from '@askrjs/themes/components';
 
 <RadioGroup value={plan()} onValueChange={setPlan}>
@@ -345,41 +334,7 @@ const Editor = await loadEditor();`,
 </RadioGroup>`,
     ],
     [
-      /Select/,
-      `import { state } from '@askrjs/askr';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@askrjs/themes/components';
-
-function ProjectStatusSelect() {
-  const [status, setStatus] = state('active');
-  return <Select value={status()} onValueChange={setStatus}>
-    <SelectTrigger aria-label="Project status"><SelectValue /></SelectTrigger>
-    <SelectContent>
-      <SelectItem value="active">Active</SelectItem>
-      <SelectItem value="paused">Paused</SelectItem>
-    </SelectContent>
-  </Select>;
-}`,
-    ],
-    [
-      /Slider/,
-      `import { Field, FieldLabel, Slider } from '@askrjs/themes/components';
-
-<Field>
-  <FieldLabel htmlFor="capacity">Capacity: {capacity()}</FieldLabel>
-  <Slider id="capacity" min={1} max={100} value={capacity()} onValueChange={setCapacity} />
-</Field>`,
-    ],
-    [
-      /Switch/,
-      `import { Field, FieldLabel, Switch } from '@askrjs/themes/components';
-
-<Field>
-  <Switch id="public" checked={isPublic()} onCheckedChange={setIsPublic} />
-  <FieldLabel htmlFor="public">Public project</FieldLabel>
-</Field>`,
-    ],
-    [
-      /Toggle/,
+      /Toggle/u,
       `import { Toggle, ToggleGroup, ToggleGroupItem } from '@askrjs/themes/components';
 
 <>
@@ -391,7 +346,7 @@ function ProjectStatusSelect() {
 </>`,
     ],
     [
-      /^Alert Dialog$/,
+      /^Alert Dialog$/u,
       `import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Button } from '@askrjs/themes/components';
 
 <AlertDialog>
@@ -405,7 +360,7 @@ function ProjectStatusSelect() {
 </AlertDialog>`,
     ],
     [
-      /^Sheet$/,
+      /^Sheet$/u,
       `import { Button, Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@askrjs/themes/components';
 
 <Sheet>
@@ -419,20 +374,7 @@ function ProjectStatusSelect() {
 </Sheet>`,
     ],
     [
-      /^Dialog$/,
-      `import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@askrjs/themes/components';
-
-<Dialog>
-  <DialogTrigger asChild><Button>Edit project</Button></DialogTrigger>
-  <DialogContent>
-    <DialogTitle>Edit project</DialogTitle>
-    <DialogDescription>Changes are visible immediately.</DialogDescription>
-    <ProjectForm />
-  </DialogContent>
-</Dialog>`,
-    ],
-    [
-      /^Hover Card$/,
+      /^Hover Card$/u,
       `import { HoverCard, HoverCardContent, HoverCardTrigger } from '@askrjs/themes/components';
 
 <HoverCard>
@@ -444,7 +386,7 @@ function ProjectStatusSelect() {
 </HoverCard>`,
     ],
     [
-      /^Popover$/,
+      /^Popover$/u,
       `import { Button, Popover, PopoverContent, PopoverTrigger } from '@askrjs/themes/components';
 
 <Popover>
@@ -453,7 +395,7 @@ function ProjectStatusSelect() {
 </Popover>`,
     ],
     [
-      /^Menubar$/,
+      /^Menubar$/u,
       `import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from '@askrjs/themes/components';
 
 <Menubar>
@@ -467,7 +409,7 @@ function ProjectStatusSelect() {
 </Menubar>`,
     ],
     [
-      /^Menu, Dropdown, and Context Menu$/,
+      /^Menu, Dropdown, and Context Menu$/u,
       `import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger, Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from '@askrjs/themes/components';
 
 <>
@@ -482,20 +424,7 @@ function ProjectStatusSelect() {
 </>`,
     ],
     [
-      /Tabs/,
-      `import { Tabs, TabsContent, TabsList, TabsTrigger } from '@askrjs/themes/components';
-
-<Tabs value={tab()} onValueChange={setTab}>
-  <TabsList aria-label="Project sections">
-    <TabsTrigger value="overview">Overview</TabsTrigger>
-    <TabsTrigger value="activity">Activity</TabsTrigger>
-  </TabsList>
-  <TabsContent value="overview"><ProjectOverview /></TabsContent>
-  <TabsContent value="activity"><ProjectActivity /></TabsContent>
-</Tabs>`,
-    ],
-    [
-      /^Table$/,
+      /^Table$/u,
       `import { For } from '@askrjs/askr/control';
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@askrjs/themes/components';
 
@@ -509,7 +438,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } fro
 </Table>`,
     ],
     [
-      /^Data Table$/,
+      /^Data Table$/u,
       `import { For } from '@askrjs/askr/control';
 import { DataTable, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@askrjs/themes/components';
 
@@ -525,7 +454,7 @@ import { DataTable, Table, TableBody, TableCell, TableHead, TableHeaderCell, Tab
 </DataTable>`,
     ],
     [
-      /^Virtual List$/,
+      /^Virtual List$/u,
       `import { VirtualList } from '@askrjs/themes/components';
 
 <VirtualList
@@ -536,7 +465,7 @@ import { DataTable, Table, TableBody, TableCell, TableHead, TableHeaderCell, Tab
 />`,
     ],
     [
-      /^Virtual Table$/,
+      /^Virtual Table$/u,
       `import { VirtualTable, type VirtualTableColumn } from '@askrjs/themes/components';
 
 const columns: readonly VirtualTableColumn<Project>[] = [
@@ -553,7 +482,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 />`,
     ],
     [
-      /^Accordion and Collapsible$/,
+      /^Accordion and Collapsible$/u,
       `import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@askrjs/themes/components';
 
 <>
@@ -570,13 +499,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 </>`,
     ],
     [
-      /Progress/,
-      `import { Progress } from '@askrjs/themes/components';
-
-<Progress value={uploaded()} max={total()} aria-label="Upload progress" />`,
-    ],
-    [
-      /Toast|Toaster/,
+      /Toast|Toaster/u,
       `import { Toast, ToastDescription, ToastHost, ToastTitle } from '@askrjs/themes/components';
 
 <ToastHost>
@@ -587,7 +510,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 </ToastHost>`,
     ],
     [
-      /^Application Chrome$/,
+      /^Application Chrome$/u,
       `import { Header, Main, Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel } from '@askrjs/themes/components';
 
 <>
@@ -597,7 +520,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 </>`,
     ],
     [
-      /^Avatar and Item$/,
+      /^Avatar and Item$/u,
       `import { Avatar, AvatarFallback, AvatarImage, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@askrjs/themes/components';
 
 <Item>
@@ -606,7 +529,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 </Item>`,
     ],
     [
-      /^Typography and Display Primitives$/,
+      /^Typography and Display Primitives$/u,
       `import { TypographyH1, TypographyLead, TypographyP } from '@askrjs/themes/components';
 
 <>
@@ -616,7 +539,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 </>`,
     ],
     [
-      /^Layout Primitives$/,
+      /^Layout Primitives$/u,
       `import { Block, Container, Text } from '@askrjs/themes/components';
 
 <Container paddingY="lg">
@@ -628,7 +551,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 </Container>`,
     ],
     [
-      /^Advanced Layout$/,
+      /^Advanced Layout$/u,
       `import { Block, Grid } from '@askrjs/themes/components';
 
 <Grid columns={{ base: 1, md: 3 }} gap="lg">
@@ -637,16 +560,7 @@ const columns: readonly VirtualTableColumn<Project>[] = [
 </Grid>`,
     ],
     [
-      /^Card$/,
-      `import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@askrjs/themes/components';
-
-<Card>
-  <CardHeader><CardTitle>Project health</CardTitle><CardDescription>Updated just now</CardDescription></CardHeader>
-  <CardContent><ProjectHealth /></CardContent>
-</Card>`,
-    ],
-    [
-      /Theme|Customization|Headless|Composition/,
+      /Theme|Customization|Headless|Composition/u,
       `import { Button } from '@askrjs/themes/components';
 import { ThemeScope } from '@askrjs/themes/theme';
 
@@ -783,7 +697,7 @@ function topicGuide(
 ): UsageGuideDefinition | undefined {
   const topics: readonly [RegExp, string, string][] = [
     [
-      /^Build an SPA$/,
+      /^Build an SPA$/u,
       'Create one route registry, mount it with createSPA, and keep browser-only services behind lifecycle-owned components.',
       `import { createSPA } from '@askrjs/askr/boot';
 import { createRouteRegistry, route } from '@askrjs/askr/router';
@@ -796,7 +710,7 @@ const registry = createRouteRegistry(() => {
 await createSPA({ root: document.getElementById('app')!, registry });`,
     ],
     [
-      /^Add SSR to an SPA$/,
+      /^Add SSR to an SPA$/u,
       'Reuse the SPA route registry on the server, serialize its initial data into the document, and switch the browser entry from createSPA to hydrateSPA.',
       `import { hydrateSPA } from '@askrjs/askr/boot';
 import { renderToString } from '@askrjs/askr/ssr';
@@ -808,7 +722,7 @@ const html = renderToString({ registry, url: request.url });
 await hydrateSPA({ root: document.getElementById('app')!, registry });`,
     ],
     [
-      /^Build an Authenticated Full-Stack App$/,
+      /^Build an Authenticated Full-Stack App$/u,
       'Resolve the session on the server, enforce permissions at both route and handler boundaries, and expose only the principal data needed for rendering.',
       `import { allOf, createAuth, requirePermission, requireUser } from '@askrjs/auth';
 
@@ -818,7 +732,7 @@ const canManageProjects = allOf(requireUser(), requirePermission('projects:write
 router.post('/projects', createProject, { auth: canManageProjects });`,
     ],
     [
-      /^Build an API-Only Server$/,
+      /^Build an API-Only Server$/u,
       'Compose a context-first router, validate every external input, and return explicit response helpers from handlers.',
       `import { createRouter } from '@askrjs/server/router';
 
@@ -832,7 +746,7 @@ export const router = createRouter()
   ));`,
     ],
     [
-      /^Generate a Static Site$/,
+      /^Generate a Static Site$/u,
       'Keep static routes in the shared registry and make the document, assets, and output directory explicit in ssg.config.ts.',
       `export const staticConfig = {
   registry,
@@ -844,7 +758,7 @@ export const router = createRouter()
 // package.json: "build": "askr ssg --config ./ssg.config.ts --output ./dist"`,
     ],
     [
-      /^Build an MCP Server$/,
+      /^Build an MCP Server$/u,
       'Register typed tools on one MCP server and select the HTTP, SSE, session, or stdio adapter only at deployment time.',
       `import { schema } from '@askrjs/schema';
 import { createMcpServer } from '@askrjs/server/mcp';
@@ -857,7 +771,7 @@ export const mcp = createMcpServer({ name: 'project-tools', version: '1.0.0' })
   );`,
     ],
     [
-      /Tables, Filters, and URL State/,
+      /Tables, Filters, and URL State/u,
       'Store shareable sort, filter, and page state in the URL; derive the query input from that state and render rows with stable keys.',
       `import { currentRoute, updateRouteQuery } from '@askrjs/askr/router';
 
@@ -872,7 +786,7 @@ function setStatus(status: string) {
 }`,
     ],
     [
-      /Dashboards, Charts, and Polling/,
+      /Dashboards, Charts, and Polling/u,
       'Poll through a cancellable query, retain the last successful rows while refreshing, and give the plot stable row identity and an accessible label.',
       `import { createPlot } from '@askrjs/charts';
 
@@ -885,7 +799,7 @@ const Plot = createPlot<MetricRow>();
 </Plot.Root>`,
     ],
     [
-      /Protected Routes and Permissions/,
+      /Protected Routes and Permissions/u,
       'Require authentication before rendering protected routes and enforce the same permission again on the server operation that owns the data.',
       `import { allOf, requirePermission, requireUser } from '@askrjs/auth';
 
@@ -895,7 +809,7 @@ route('/billing', BillingPage, { auth: canReadBilling });
 router.get('/api/billing', getBilling, { auth: canReadBilling });`,
     ],
     [
-      /API Integration and Error Handling/,
+      /API Integration and Error Handling/u,
       'Define the endpoint once, pass cancellation through every request, and branch on the typed result before reading data.',
       `import { createClient, defineApi, get, json } from '@askrjs/fetch';
 
@@ -908,7 +822,7 @@ if (!result.ok) return <ProjectError problem={result.error} />;
 return <ProjectDetails project={result.data} />;`,
     ],
     [
-      /Loading, Empty, Error, and Pending States/,
+      /Loading, Empty, Error, and Pending States/u,
       'Render pending, empty, and recoverable failure states at the query boundary while preserving the last useful context during refreshes.',
       `import { Show } from '@askrjs/askr/control';
 
@@ -921,7 +835,7 @@ return <ProjectDetails project={result.data} />;`,
 </Show>`,
     ],
     [
-      /File Uploads and Artifacts/,
+      /File Uploads and Artifacts/u,
       'Stream multipart uploads at the server boundary, enforce size and content constraints before storage, and return an opaque artifact identifier.',
       `<form onSubmit={async (event) => {
   event.preventDefault();
@@ -937,7 +851,7 @@ return <ProjectDetails project={result.data} />;`,
 // Server: bind the multipart input, validate it, stream to storage, then return 201.`,
     ],
     [
-      /Environment Configuration/,
+      /Environment Configuration/u,
       'Read and validate environment values once in the server composition root; pass a typed config object to services instead of reading globals throughout the application.',
       `export const config = Object.freeze({
   apiUrl: requireUrl(process.env.API_URL, 'API_URL'),
@@ -948,7 +862,7 @@ return <ProjectDetails project={result.data} />;`,
 const app = createApplication({ config });`,
     ],
     [
-      /^Accessibility$/,
+      /^Accessibility$/u,
       'Start with semantic elements and themed components, supply application labels and descriptions, then verify the complete task with keyboard and screen reader.',
       `import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@askrjs/themes/components';
 
@@ -962,14 +876,14 @@ const app = createApplication({ config });`,
 </Dialog>`,
     ],
     [
-      /Testing Deterministic Applications/,
+      /Testing Deterministic Applications/u,
       'Control clocks, requests, and route input in tests; assert rendered behavior and cleanup instead of implementation call counts.',
       `it('should increment the quantity', () => {
   expect(incrementQuantity(1)).toBe(2);
 });`,
     ],
     [
-      /Production Readiness/,
+      /Production Readiness/u,
       'Verify the locked published packages, tests, production renderer, generated routes, and deployment fallback in the same order CI uses.',
       `npm ci
 npm run lint
@@ -977,7 +891,7 @@ npm run test
 npm run build`,
     ],
     [
-      /Migration from React/,
+      /Migration from React/u,
       'Move local values to state, computed values to derive, and effect-owned asynchronous work to cancellable resources before changing routing or rendering mode.',
       `import { derive, state } from '@askrjs/askr';
 import { resource } from '@askrjs/askr/resources';
@@ -991,7 +905,7 @@ function ProjectPage({ initialProjectId }: { initialProjectId: string }) {
 }`,
     ],
     [
-      /Lists with For/,
+      /Lists with For/u,
       'Render stable keyed rows and keep row identity separate from array position.',
       `import { For } from '@askrjs/askr/control';
 
@@ -1000,7 +914,7 @@ function ProjectPage({ initialProjectId }: { initialProjectId: string }) {
 </For>`,
     ],
     [
-      /Conditional Rendering/,
+      /Conditional Rendering/u,
       'Use Show for a boolean branch and Match/Case when one value selects several mutually exclusive views.',
       `import { Case, Match, Show } from '@askrjs/askr/control';
 
@@ -1020,7 +934,7 @@ function ProjectState(props: {
 }`,
     ],
     [
-      /Scopes/,
+      /Scopes/u,
       'Define a typed scope once, provide it at the ownership boundary, and read it only from descendants that require the service.',
       `import { defineScope, readScope } from '@askrjs/askr';
 
@@ -1036,7 +950,7 @@ function Application() {
 }`,
     ],
     [
-      /Lifecycle Work|Resources/,
+      /Lifecycle Work|Resources/u,
       'Use a resource for cancellable work whose lifetime belongs to the current component render and dependencies.',
       `import { resource } from '@askrjs/askr/resources';
 
@@ -1046,7 +960,7 @@ const project = resource(
 );`,
     ],
     [
-      /Error Boundaries/,
+      /Error Boundaries/u,
       'Put the boundary around the smallest route or feature that can recover independently and keep the reset action inside its fallback.',
       `import { ErrorBoundary } from '@askrjs/askr/components';
 
@@ -1057,7 +971,7 @@ const project = resource(
 </ErrorBoundary>`,
     ],
     [
-      /Paths, Parameters/,
+      /Paths, Parameters/u,
       'Declare typed path parameters in the route and accept them as page props; construct destinations through the route reference.',
       `const projectRoute = route('/projects/{projectId}', ProjectPage);
 
@@ -1068,7 +982,7 @@ function ProjectPage({ projectId }: { projectId: string }) {
 const destination = to(projectRoute, { projectId: project.id });`,
     ],
     [
-      /Navigation and URL State/,
+      /Navigation and URL State/u,
       'Keep shareable filters in route search state so refresh, history, and copied URLs preserve the same view.',
       `import { currentRoute, updateRouteQuery } from '@askrjs/askr/router';
 
@@ -1078,7 +992,7 @@ const status = () => route.query.get('status') ?? 'active';
 updateRouteQuery({ status: 'paused', page: 1 });`,
     ],
     [
-      /Loaders and Deferred/,
+      /Loaders and Deferred/u,
       'Return critical loader data directly and wrap slower independent work in defer so the page can stream a stable shell.',
       `import { defer } from '@askrjs/askr/router';
 
@@ -1090,7 +1004,7 @@ route('/projects/{projectId}', ProjectPage, {
 });`,
     ],
     [
-      /Access Policies/,
+      /Access Policies/u,
       'Return an explicit allow, redirect, unauthorized, or forbidden decision from the route policy and repeat the enforcement on server APIs.',
       `route('/admin', AdminPage, {
   policies: [({ auth }) =>
@@ -1098,7 +1012,7 @@ route('/projects/{projectId}', ProjectPage, {
 });`,
     ],
     [
-      /Route Metadata/,
+      /Route Metadata/u,
       'Attach title and description metadata to the route so SSG and browser navigation use the same document contract.',
       `route('/projects/{projectId}', ProjectPage, {
   meta: ({ params }) => ({
@@ -1108,7 +1022,7 @@ route('/projects/{projectId}', ProjectPage, {
 });`,
     ],
     [
-      /Mutations and Invalidation/,
+      /Mutations and Invalidation/u,
       'Describe the write, the cache prefixes it affects, and whether successful writes invalidate those prefixes.',
       `import { createMutation } from '@askrjs/askr/data';
 
@@ -1126,7 +1040,7 @@ async function rename(id: string, name: string) {
 }`,
     ],
     [
-      /Server Queries and Preloading/,
+      /Server Queries and Preloading/u,
       'Register the server handler against the same query definition used by components, then prefetch into the request data runtime.',
       `import { defineServerQueries, serveQuery } from '@askrjs/askr/data';
 
@@ -1137,7 +1051,7 @@ export const queries = defineServerQueries(
 );`,
     ],
     [
-      /Page Actions and Forms|Forms, Actions, and CRUD/,
+      /Page Actions and Forms|Forms, Actions, and CRUD/u,
       'Bind form input in the server action, return field-aware failures without navigation, and redirect only after a successful write.',
       `<form method="post" action="/projects/new">
   <Field><FieldLabel htmlFor="name">Name</FieldLabel><Input id="name" name="name" required /></Field>
@@ -1145,7 +1059,7 @@ export const queries = defineServerQueries(
 </form>`,
     ],
     [
-      /Selective Hydration/,
+      /Selective Hydration/u,
       'The published runtime does not expose a separate selective-hydration boundary. Hydrate the deterministic application tree with hydrateSPA; split independently loaded behavior with routes and lazy modules instead of inventing a boundary API.',
       `import { hydrateSPA } from '@askrjs/askr/boot';
 
@@ -1155,7 +1069,7 @@ if (root?.childNodes.length) {
 }`,
     ],
     [
-      /Static Site Generation/,
+      /Static Site Generation/u,
       'Export the route registry, document renderer, and assets from ssg.config.ts, then let the CLI enumerate every registered static route.',
       `export const staticConfig = {
   registry,
@@ -1167,7 +1081,7 @@ if (root?.childNodes.length) {
 // askr ssg --config ./ssg.config.ts --output ./dist`,
     ],
     [
-      /Context and Responses/,
+      /Context and Responses/u,
       'Read dependencies and request state from the handler context and return a response helper instead of mutating a global response object.',
       `router.get('/projects/{id}', async (context) => {
   const project = await projects.get(context.params.id);
@@ -1175,7 +1089,7 @@ if (root?.childNodes.length) {
 });`,
     ],
     [
-      /Middleware and Security/,
+      /Middleware and Security/u,
       'Install middleware in composition order: request identity and telemetry first, security and domain middleware next, terminal errors last.',
       `const router = createRouter()
   .use(requestIds(), telemetry(), securityHeaders())
@@ -1183,7 +1097,7 @@ if (root?.childNodes.length) {
   .get('/projects', listProjects);`,
     ],
     [
-      /Realtime/,
+      /Realtime/u,
       'Tie streams and sockets to the request signal so disconnects stop producers and release subscriptions.',
       `router.get('/events', (context) => {
   const stream = createEventStream({ signal: context.signal });
@@ -1196,7 +1110,7 @@ if (root?.childNodes.length) {
 });`,
     ],
     [
-      /Probes/,
+      /Probes/u,
       'Keep liveness process-local and readiness dependency-aware. A false probe result makes the framework report that the target cannot currently serve traffic.',
       `const app = createServerApp({
   router,
@@ -1207,7 +1121,7 @@ if (root?.childNodes.length) {
 });`,
     ],
     [
-      /JWT/,
+      /JWT/u,
       'Create a validator with explicit issuer, audience, key selection, and clock policy; reject tokens before turning claims into a principal.',
       `import { createJwtValidator } from '@askrjs/auth/jwt';
 
@@ -1218,7 +1132,7 @@ const validateAccessToken = createJwtValidator({
 });`,
     ],
     [
-      /OIDC/,
+      /OIDC/u,
       'Use discovery and authorization-code flow helpers at the server boundary; validate state, nonce, redirect URI, and issuer on callback.',
       `import { createOidcClient } from '@askrjs/auth/oidc';
 
@@ -1229,7 +1143,7 @@ const oidc = await createOidcClient({
 });`,
     ],
     [
-      /Typed Clients/,
+      /Typed Clients/u,
       'Describe endpoint input and result once, then create a client whose calls accept typed params, query, headers, body, and AbortSignal.',
       `import { createClient, defineApi, get, json } from '@askrjs/fetch';
 
@@ -1244,7 +1158,7 @@ const result = await api.getProject({ params: { id }, signal });
 if (result.ok) renderProject(result.data);`,
     ],
     [
-      /Results, Errors, and Cancellation/,
+      /Results, Errors, and Cancellation/u,
       'Pass AbortSignal through the client call, distinguish typed problem responses from transport failures, and do not retry cancellations.',
       `const controller = new AbortController();
 const result = await api.projects.get({ params: { id }, signal: controller.signal });
@@ -1253,7 +1167,7 @@ if (!result.ok) return <ProjectError problem={result.error} />;
 return <ProjectDetails project={result.data} />;`,
     ],
     [
-      /Client Middleware/,
+      /Client Middleware/u,
       'Use client middleware for cross-cutting headers, tracing, and bounded retry policy—not endpoint-specific business rules.',
       `const authorization: Middleware = async (context, next) => {
   const headers = new Headers(context.request.headers);
@@ -1267,14 +1181,14 @@ const client = createClient(definition, {
 });`,
     ],
     [
-      /OpenAPI and Typed-Client|OpenAPI$/,
+      /OpenAPI and Typed-Client|OpenAPI$/u,
       'Generate the OpenAPI artifact from executable route schemas, check it for drift in CI, then generate the typed client from that checked artifact.',
       `askr openapi --output ./openapi.yaml
 askr openapi --check --output ./openapi.yaml
-askr generate ./openapi.yaml --output ./generated/api.ts`,
+askr generate ./openapi.yaml -o ./generated/api`,
     ],
     [
-      /OpenTelemetry/,
+      /OpenTelemetry/u,
       'Create the function-first telemetry bridge after installing an application-owned OpenTelemetry provider and wrap work at semantic boundaries.',
       `import { createTelemetry } from '@askrjs/otel';
 
@@ -1282,7 +1196,7 @@ const telemetry = createTelemetry({ tracerName: 'project-api' });
 return telemetry.request({ requestId }, () => router.handle(request));`,
     ],
     [
-      /Dependency Updates/,
+      /Dependency Updates/u,
       'Inspect updates first, apply safe peer-compatible changes separately, and run the full application build before accepting an upgrade.',
       `askr outdated
 askr update
@@ -1292,15 +1206,15 @@ npm run check
 askr upgrade`,
     ],
     [
-      /CLI Overview/,
-      'Run the project-local published CLI, inspect help before scripting it, and keep CI commands pinned by package-lock.json.',
+      /CLI Overview/u,
+      'Check the installed CLI commands and run the project’s lint, type, test, and build checks.',
       `npx askr --version
 npx askr --help
 npx askr create --help
-npx askr openapi --check`,
+npm run check`,
     ],
     [
-      /Page and Action Generation/,
+      /Page and Action Generation/u,
       'Generate only the published page and action targets, review the created files, then register and test their routes before committing.',
       `npx askr add page audit-log
 npx askr add action approve-request --route /requests/{id}
@@ -1310,7 +1224,7 @@ npm run test
 npm run build`,
     ],
     [
-      /SSG Commands/,
+      /SSG Commands/u,
       'Point the CLI at the application-owned SSG configuration, use an explicit output directory, and fail the build when any registered route cannot render.',
       `npx askr ssg --config ./ssg.config.ts --output ./dist
 
@@ -1319,26 +1233,28 @@ test -f ./dist/index.html
 test -f ./dist/404.html`,
     ],
     [
-      /Agent Skills and Workflows/,
-      'Install the published project skills, keep them in version control, and review generated guidance against the current application before applying it.',
-      `npx askr skills install
-npx askr skills sync
-npx askr skills review foundation --cwd .
-
-git diff -- skills`,
+      /Agent Skills and Workflows/u,
+      'Install a project skill with GitHub CLI and review the application with Askr.',
+      `gh skill install askrjs/askr askr-routing-layouts --agent codex --scope project
+gh skill list
+gh skill update askr-routing-layouts --dry-run
+npx askr skills review list
+npx askr skills review foundation --cwd .`,
     ],
     [
-      /Vite Integration and Document Ownership/,
+      /Vite Integration and Document Ownership/u,
       'Install the Askr Vite plugin once and keep the HTML document owned by the selected SPA, SSR, or SSG entry instead of generating competing shells.',
-      `import { askr } from '@askrjs/vite';
+      `import { askrLint } from '@askrjs/lint';
+import { askr } from '@askrjs/vite';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
   plugins: [askr()],
+  lint: askrLint,
 });`,
     ],
     [
-      /JSX Reference/,
+      /JSX Reference/u,
       'Use DOM property names and typed event handlers directly; pass components values and callbacks instead of mutating rendered nodes.',
       `<form onSubmit={(event) => {
   event.preventDefault();
@@ -1351,7 +1267,7 @@ export default defineConfig({
 </form>`,
     ],
     [
-      /Behavioral Contracts/,
+      /Behavioral Contracts/u,
       'Preserve ownership, cancellation, deterministic rendering, and delivery parity when composing lower-level APIs into application features.',
       `import { resource } from '@askrjs/askr/resources';
 
@@ -1363,7 +1279,7 @@ const project = resource(
 // The component owns this request; disposal aborts it.`,
     ],
     [
-      /Testing Utilities/,
+      /Testing Utilities/u,
       'Mock the query or route boundary, drive public state transitions, and inspect invalidation or route warnings without replacing the application runtime.',
       `import { createInvalidationRecorder, mockQuery } from '@askrjs/askr/testing';
 import { matchRoute } from '@askrjs/askr/router';
@@ -1375,7 +1291,7 @@ expect(matchRoute('/projects/p1', { registry })?.params.id).toBe('p1');
 expect(invalidations.calls).toEqual([]);`,
     ],
     [
-      /FX Timing Utilities/,
+      /FX Timing Utilities/u,
       'Use the FX helpers for lifecycle-owned timing, pass cleanup through the owning scope, and replace real clocks with deterministic scheduling in tests.',
       `import { debounceEvent, retry, timeout } from '@askrjs/askr/fx';
 
@@ -1387,7 +1303,7 @@ const project = await retry(() => loadProject(id), { maxAttempts: 3 });
 await timeout(1_000);`,
     ],
     [
-      /Runtime and Renderer Boundaries/,
+      /Runtime and Renderer Boundaries/u,
       'Use Askr’s public boot APIs to mount an application. Runtime and renderer-host construction are not exported for application use.',
       `import { createSPA } from '@askrjs/askr/boot';
 import { createRouteRegistry, route } from '@askrjs/askr/router';
@@ -1396,7 +1312,7 @@ const registry = createRouteRegistry(() => route('/', HomePage));
 await createSPA({ root: '#app', registry });`,
     ],
     [
-      /Compatibility and Migration Notes/,
+      /Compatibility and Migration Notes/u,
       'Align all Askr packages as one tested release set, read declaration and migration changes, then run the real delivery modes before accepting an upgrade.',
       `npm ci
 npm ls '@askrjs/*'
@@ -1405,7 +1321,7 @@ npm run test
 npm run build`,
     ],
     [
-      /Troubleshooting/,
+      /Troubleshooting/u,
       'Reduce failures to the owning boundary: confirm package alignment, reproduce with the production renderer, inspect route output, then add a regression test before changing code.',
       `npm ls '@askrjs/*'
 npm run typecheck
@@ -1422,8 +1338,18 @@ rg 'data-askr|<main|<title' dist`,
 
 export function buildUsageGuide(
   page: DocsPageDefinition,
-  exactExample?: string
+  exactExample = routeExampleFor(page.route)
 ): UsageGuideDefinition | undefined {
+  const themed = themedExamplesFor(page.route);
+  if (themed.length > 0) {
+    return {
+      intro:
+        'Import `@askrjs/themes/default` once in your app stylesheet. Toggle the site theme to try the examples in light and dark mode.',
+      code: themed[0]!.code,
+      themed,
+    };
+  }
+
   if (exactExample) {
     return { code: exactExample };
   }
@@ -1604,11 +1530,10 @@ export const router = createRouter().post('/projects', async (context) => {
   if (page.navGroup === 'Tooling') {
     return {
       intro:
-        'Run the published CLI through the project package boundary and review generated artifacts before committing them.',
-      code: `npx ${cli} add page audit-log
-npx ${cli} add action approve-request --route /requests/{id}
-npx ${cli} openapi --check
-npx ${cli} ssg --config ./ssg.config.ts --output ./dist`,
+        'Run the checks in a generated project. The lint step uses the Askr preset in Vite Plus.',
+      code: `npx vp lint --deny-warnings
+npm run check
+npx askr --help`,
     };
   }
 

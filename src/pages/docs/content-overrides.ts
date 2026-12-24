@@ -55,7 +55,7 @@ export const descriptionOverrides: Readonly<Record<string, string>> = {
   '/docs/getting-started/installation':
     'Run the CLI with npx or install it globally, check the Node version Askr needs, and confirm a scaffolded project starts.',
   '/docs/getting-started/choose-a-starter':
-    'Compare the startkit, spa, ssr, ssg, and full-stack templates, or describe your product and let the CLI pick one.',
+    'Compare the minimal, startkit, spa, ssr, ssg, and full-stack templates, or describe your product and let the CLI pick one.',
   '/docs/getting-started/first-application':
     'Scaffold a project, register a route, add a piece of state, and produce a real production build.',
   '/docs/getting-started/project-structure':
@@ -119,9 +119,9 @@ export const descriptionOverrides: Readonly<Record<string, string>> = {
     'Render every route to HTML at build time and deploy the output as plain files with no server runtime.',
 
   '/docs/tooling':
-    'Scaffold, generate, and check an Askr project with the published CLI and Vite plugin.',
+    'Scaffold with the Askr CLI, lint with the Askr preset, and build with the Vite plugin.',
   '/docs/tooling/cli-overview':
-    'The commands @askrjs/cli actually ships, how to target a project with --cwd, and which generators do not exist.',
+    'Explore the published CLI commands, target a project with --cwd, and run project checks in CI.',
   '/docs/tooling/create':
     'Create a project from a template, or from a product prompt that picks the template and writes a build blueprint.',
   '/docs/tooling/add':

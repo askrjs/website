@@ -1,22 +1,35 @@
 import { Link } from '@askrjs/askr/router';
 import { ArrowRightIcon } from '@askrjs/lucide';
-import { Button, Container } from '@askrjs/themes/components';
+import { Button, Container, CopyButton } from '@askrjs/themes/components';
+import { cartExample } from '../example-source';
+import { CartCounter } from '../examples/cart-counter';
+import { SampleCode } from '../sample-code';
 
-const example = `import { state } from '@askrjs/askr';
-import { createSPA } from '@askrjs/askr/boot';
-import { createRouteRegistry, route } from '@askrjs/askr/router';
+const installCommand = 'npx @askrjs/cli@latest create startkit my-app';
 
-function Counter() {
-  const [count, setCount] = state(0);
+function LandingExample() {
   return (
-    <button onClick={() => setCount((value) => value + 1)}>
-      Count: {count()}
-    </button>
+    <figure class="landing-example">
+      <figcaption class="landing-example__header">
+        <span>app.tsx</span>
+        <CopyButton
+          class="landing-copy"
+          text={cartExample}
+          label="Copy example"
+          title="Copy example"
+          size="icon-sm"
+        />
+      </figcaption>
+      <pre aria-label="An Askr application with state and an explicit route registry">
+        <SampleCode code={cartExample} />
+      </pre>
+      <div class="landing-example__preview">
+        <span>Live preview</span>
+        <CartCounter />
+      </div>
+    </figure>
   );
 }
-
-const registry = createRouteRegistry(() => route('/', Counter));
-await createSPA({ root: '#app', registry });`;
 
 const paths = [
   {
@@ -73,26 +86,22 @@ export function HomePage() {
             </div>
             <div class="landing-install">
               <span>Create an application</span>
-              <pre>
-                <code>npx @askrjs/cli@latest create startkit my-app</code>
-              </pre>
+              <div class="landing-install__command">
+                <code>{installCommand}</code>
+                <CopyButton
+                  class="landing-copy"
+                  text={installCommand}
+                  label="Copy install command"
+                  title="Copy install command"
+                  size="icon-sm"
+                />
+              </div>
             </div>
             <p class="landing-hero__note">
               Open source. Apache 2.0. Built with TypeScript.
             </p>
           </div>
-          <div class="landing-example">
-            <div class="landing-example__header">
-              <span>State and routes, in one file</span>
-              <span>app.tsx</span>
-            </div>
-            <pre aria-label="An Askr application with state and an explicit route registry">
-              <code>{example}</code>
-            </pre>
-            <p>
-              Read the current value, update it on click, and register the page.
-            </p>
-          </div>
+          <LandingExample />
         </Container>
       </section>
       <section class="landing-paths" aria-labelledby="landing-paths-title">

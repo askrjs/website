@@ -94,7 +94,7 @@ differently; they are not separate outcome-specific skills.
 
 ## Verify the result
 
-Run the repository-owned format, lint, type, analysis, test, and production
+Run the repository-owned format, lint, type, test, and production
 build gates appropriate to the application. Inspect SSR or SSG output before
 hydration and exercise the hydrated browser at narrow and desktop widths.
 Verify loading, empty, failure, cancellation, retry, and unauthorized states

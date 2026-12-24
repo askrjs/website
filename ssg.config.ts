@@ -29,7 +29,7 @@ function renderDocument({ appHtml, context }: DocumentRenderArgs) {
     ? `<script>window.location.replace(${JSON.stringify(redirect)} + window.location.search + window.location.hash);</script><noscript><meta http-equiv="refresh" content="0;url=${redirect}"></noscript>`
     : '';
   const document = clientTemplate
-    .replace(/<title(?:\s[^>]*)?>.*?<\/title>/, serializeRouteMeta(metadata))
+    .replace(/<title(?:\s[^>]*)?>.*?<\/title>/u, serializeRouteMeta(metadata))
     .replace('</head>', `${refresh}</head>`);
 
   return document.replace(

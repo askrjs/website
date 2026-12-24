@@ -211,7 +211,7 @@ function DocsSearchContent(props: DocsSearchContentProps) {
     const id = activeResultId();
     if (!id) return;
     event.preventDefault();
-    document.getElementById(id)?.click();
+    document.querySelector<HTMLElement>(`#${id}`)?.click();
   };
   return (
     <>

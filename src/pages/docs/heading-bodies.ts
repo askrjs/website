@@ -398,7 +398,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Space and Enter both trigger activation through the pressable foundation rather than through any key handlers wired up inside Button itself, keeping behavior aligned with how WAI-ARIA defines the button pattern. Native <button> elements inherit keyboard behavior and focusability from the browser for free, while asChild targets get the same tabindex and ARIA-disabled handling applied by the foundation to non-native elements. Disabling a button removes it from the tab order — the native disabled attribute handles this for real buttons, and aria-disabled plus tabindex="-1" cover the asChild case.',
     'live-examples':
-      "Sample the variant set (default, primary, secondary, outline, ghost, destructive, link) side by side to see how each maps to your theme's color tokens, then check the size scale from xs up through lg and the icon-only sizes. A disabled example and an asChild example — Button wrapping an <a> so a link is styled and behaves like a button — are worth clicking through directly, along with a ButtonGroup showing attached buttons in both horizontal and vertical orientation.",
+      'Use the attached buttons to adjust the quantity in the cart. The minus button disables at one item, and each press updates the subtotal. The project card uses a primary button for approval and an outline button to reopen the review.',
     purpose:
       'Button is the headless primitive for anything a user presses: it wraps a native <button>, defaults to type="button" so it never triggers an accidental form submit, and delegates all interaction handling to the pressable foundation instead of implementing its own click logic. ButtonGroup, which only exists in @askrjs/themes, clusters related buttons together with shared spacing and an attached/detached border treatment. Reach for Button whenever you need a press target; reach for ButtonGroup when you\'re laying out two or more buttons as one visual unit, like a toolbar or a segmented set of actions.',
     'related-pages':
@@ -440,7 +440,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       "Because Card is static markup, there's no keyboard interaction to account for and nothing to manage with focus or ARIA — accessibility here is about what you put inside it, not the container itself. Use `CardTitle`'s heading semantics correctly: it defaults to `h3`, but override it with `titleAs` (`h1`-`h6`) so a card's title lines up with wherever it actually sits in the page's real heading outline, rather than leaving every card at `h3` regardless of context. If a card as a whole is interactive (say, a clickable card), wrap it in a real button or link rather than adding a click handler to the div.",
     'live-examples':
-      'A minimal card is just `<Card><CardHeader><CardTitle>...</CardTitle></CardHeader><CardContent>...</CardContent></Card>` — three parts covers most real usage. Add `CardDescription` under the title for a subhead, and `CardFooter` for actions or metadata that should sit visually separate from the body. `CardAction` is meant for a control (a button, a menu trigger) placed inline with the header, like an overflow menu next to a title.',
+      'The project card uses a raised surface, a header with a status badge, a progress indicator, and a footer action. Approve the final photos to finish the review, then reopen it to see how each part updates.',
     purpose:
       'Grouping related content into a bounded, readable unit is what Card exists for — a stat, a settings section, a list row, anything that should visually register as one thing on the page. Behind it sits nothing but styling: no focus trap, no keyboard routing, no ARIA role to manage, so @askrjs/ui never had to define a headless Card primitive in the first place. What you get is a styled `<div>` plus a family of layout parts — `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardAction` — that hand you consistent spacing and typography instead of making you rebuild them by hand each time.',
     'related-pages':
@@ -461,7 +461,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       "Enter and Space activate the checkbox in a way consistent with how WAI-ARIA specifies checkbox behavior, sourced from the browser on native inputs and from the pressable foundation on asChild targets. The aria-checked attribute reflects 'true', 'false', or 'mixed' for indeterminate — except on the native-input path, which currently skips aria-checked for indeterminate and relies on data-state=\"indeterminate\" instead. Keep that in mind if you're styling or testing indeterminate state on a native checkbox: check the data attribute, not aria-checked.",
     'live-examples':
-      'Step through an unchecked, checked, and indeterminate example side by side — indeterminate is worth its own example since it\'s easy to confuse with checked. A disabled checkbox and an asChild example (a custom div rendered as role="checkbox") round out the set, along with a "select all" pattern that toggles indeterminate based on partial selection.',
+      'Choose a weekly summary, then turn off order updates. The checkbox becomes disabled while emails are paused. Turning updates back on restores the previous selection.',
     purpose:
       'A binary or tri-state selection — checked, unchecked, or visually indeterminate — is what Checkbox exists to represent as a headless primitive. Notably, onClick is excluded from its prop types entirely; onPress is the sole interaction callback, routed through the same pressable foundation Button relies on. That shared foundation keeps activation behavior consistent across the library instead of each component reimplementing its own.',
     'related-pages':
@@ -539,7 +539,7 @@ export const headingOverrides: Readonly<
       "The pattern has three parts per value it tracks: a controlled prop (`value`, `checked`, `open`), an uncontrolled seed (`defaultValue`, `defaultChecked`, `defaultOpen`), and a change callback (`onValueChange`, `onCheckedChange`, `onOpenChange`). Select is a good example of a component tracking two independent pieces of state this way at once — `value`/`defaultValue`/`onValueChange` for the selected option and `open`/`defaultOpen`/`onOpenChange` for the popover's visibility.",
     api: 'Representative shapes across the library: Checkbox/Switch use `checked?: boolean`, `defaultChecked?: boolean`, `onCheckedChange?: (checked: boolean) => void`; RadioGroup/ToggleGroup/Select use `value?: string`, `defaultValue?: string`, `onValueChange?: (value: string) => void` (or `string[]` for multi-select ToggleGroup and multi-mode Accordion); overlay triggers use `open?: boolean`, `defaultOpen?: boolean`, `onOpenChange?: (open: boolean) => void`.',
     'edge-cases':
-      "Switching a component between controlled and uncontrolled across renders (e.g. `checked={isEditing ? checked : undefined}`) isn't a pattern any of these components are designed to support cleanly — pick one mode when the component mounts and stick with it, matching the same rule React itself applies to controlled inputs. If you pass both `value` and `defaultValue`, the controlled `value` wins and `defaultValue` is simply ignored, since it only seeds initial state in uncontrolled mode.",
+      'For a native input with `value` or `checked`, update the backing state inside the event handler. If you reject an edit, Askr restores the controlled value after the event. For delayed updates, use an event helper such as `debounceEvent` or let the browser own the field with `defaultValue`.',
     'install-and-import':
       "There's no separate import for this — it's a prop-naming pattern baked into each component's own types, e.g. `CheckboxOwnProps`, `AccordionSingleProps`, `SelectOwnProps`. You use it just by passing the relevant props when you import the component itself.",
     'keyboard-and-accessibility':
@@ -606,7 +606,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       '`DialogContent` accepts `role` set to `dialog` or `alertdialog`, and wires up `aria-modal`, `aria-labelledby` from `DialogTitle`, and `aria-describedby` from `DialogDescription` automatically. Escape closes the dialog through `onEscapeKeyDown`, and clicking outside the content fires `onPointerDownOutside`/`onInteractOutside`; both are overridable if you need to intercept the close, and `onDismiss` fires as the common exit hook regardless of which path triggered it. Focus moves into the content on open and returns to the trigger on close.',
     'live-examples':
-      'A minimal dialog is `Dialog` wrapping a `DialogTrigger` and a `DialogPortal` containing `DialogOverlay` plus `DialogContent`. `DialogContent` is where `DialogTitle`, `DialogDescription`, and any form fields or `DialogClose` buttons live. Toggle `open`/`onOpenChange` yourself for a controlled dialog, or leave it uncontrolled with `defaultOpen` and let the trigger and close buttons manage state internally.',
+      'Open Rename project, change the text, then press Escape or choose Cancel. Reopen the dialog to see the original name. Save changes to update the title and return focus to the trigger.',
     purpose:
       "Trapping focus and blocking interaction with everything behind it is what Dialog does at its core, forcing the user to either act or dismiss before continuing. Reach for it when a task needs undivided attention — a form, a confirmation step, a detail view — and letting the user ignore it and keep scrolling would be the wrong call. When the content is purely informational and doesn't need to block the rest of the page, Popover is the better fit.",
     'related-pages':
@@ -623,7 +623,7 @@ export const headingOverrides: Readonly<
     'edge-cases':
       'Test the chosen side at narrow widths and with long content. Sheet relies on Dialog for focus and dismissal; side changes presentation rather than creating another open-state owner. Provide an accessible title and an explicit close action.',
     'install-and-import':
-      'Import Sheet and its parts from @askrjs/themes/sheet or the supported @askrjs/themes/components aggregate. Its headless behavior comes from @askrjs/ui/dialog. For 0.5, migrate retired Drawer aliases to the corresponding Dialog components; use Sheet when its side positioning is intended.',
+      'Import Sheet and its parts from @askrjs/themes/sheet or the supported @askrjs/themes/components aggregate. Its headless behavior comes from @askrjs/ui/dialog. Use Sheet for a panel that slides in from the edge of the screen.',
     'keyboard-and-accessibility':
       'Sheet inherits Dialog focus and dismissal behavior. Verify Escape, outside interactions, accessible title and description, and return focus through your composed trigger and content. The side prop does not add gesture or directional screen-reader semantics.',
     'live-examples':
@@ -669,7 +669,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       "`Label`'s accessibility contract prioritizes `aria-label` over `textContent` for computing the accessible name, and its `for`/`htmlFor` association follows native label semantics — clicking the label focuses the associated control the same way a native `<label for>` does. Neither `Field` nor `InputGroup` changes tab order or keyboard behavior; they're layout-only, so keyboard behavior is entirely inherited from whatever control you place inside them.",
     'live-examples':
-      'The examples build up a typical labeled field: a `Field` wrapping a `Label`, an `InputGroup` containing an `Input`, and optionally a `FieldHint` or `FieldError` beneath it, all inside a `Form`. Each piece is shown both alone and composed, so you can see what each one actually contributes to the final markup.',
+      'The discount form pairs a field label with an input and a hint. Submit an incorrect code to see the error, then apply `WELCOME` to update the total. The rename form demonstrates the same field inside a dialog.',
     purpose:
       "This page groups four small, composable pieces that don't stand well alone: `Form` (a semantic `<form>` wrapper from `@askrjs/ui/form`), `Label` (an accessible label with no visual opinion, from `@askrjs/ui/label`), and the themes-only `Field` and `InputGroup` layout primitives that give a labeled input row consistent spacing and error/hint slots. None of these own form validation logic — they're structural and accessibility building blocks you compose around whatever validation approach you're already using.",
     'related-pages':
@@ -753,7 +753,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Associate Input with a visible Label or an accessible name, and use native disabled and aria-invalid attributes where appropriate. Test keyboard entry, focus and validation messages through the rendered input; DebouncedInput additionally owns its documented debounce lifecycle.',
     'live-examples':
-      'Look at a plain text input alongside a disabled one to see the visual and focus differences, then an asChild example wrapping a custom element to confirm props merge onto it rather than a native input being added underneath. A DebouncedInput example wired to a search list is the best way to feel the difference between its onInput (fires on every change) and onDebouncedInput (fires once typing settles).',
+      'Enter a discount code and press Enter. The input reports an invalid entry through `aria-invalid` and clears the error on the next edit. Try `WELCOME` to see the updated total.',
     purpose:
       "Input is a thin headless wrapper around the native <input> element — it doesn't add its own value management, validation, or masking, it just forwards disabled and tabIndex handling consistently and supports asChild for polymorphic rendering. DebouncedInput builds on top of it for the common search-box case: it still renders a real input, but adds a settled onDebouncedInput callback so you're not re-running an expensive filter or request on every keystroke. Reach for plain Input for ordinary form fields, and DebouncedInput specifically when the value feeds a search, filter, or autocomplete request.",
     'related-pages':
@@ -766,7 +766,7 @@ export const headingOverrides: Readonly<
   '/docs/components/interaction-policies': {
     anatomy:
       'A family root owns its state and coordinates triggers, items and content through private context. Public props select controlled state, keyboard navigation, dismissal and focus behavior. Observe roles, ARIA relationships and data attributes on the resulting DOM.',
-    api: 'Import components and their props from @askrjs/ui or a supported family subpath. Use those props to configure behavior and derive callback types from the props when needed. Accessibility metadata objects and their type aliases are implementation details in 0.5.',
+    api: 'Import components and their props from @askrjs/ui or a supported family subpath. Use those props to configure behavior and derive callback types from the props when needed. Test the roles, labels, focus behavior, and keyboard interactions your users encounter.',
     'edge-cases':
       'Passthrough attributes and asChild composition can change accessible output. Test the completed tree, including disabled controls, canceled events, nested overlays and teardown, rather than assuming a static description proves the result.',
     'install-and-import':
@@ -816,7 +816,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Menubar uses menubar, menu and menuitem roles. Test arrow-key navigation between top-level triggers and open-menu items, along with Escape, disabled items and focus restoration. Use data-state, data-disabled, data-side and data-align for styling.',
     'live-examples':
-      "A typical menubar nests Menubar around several MenubarMenu blocks, each pairing a MenubarTrigger with a MenubarContent that holds MenubarItem, MenubarSeparator, and MenubarLabel. For nested submenus, wrap a MenubarSub around a MenubarSubTrigger and MenubarSubContent inside a menu's content. Because MenubarContent supports side, align, and sideOffset, you can flip a menu below or beside its trigger depending on where it sits in the layout.",
+      'Place `MenubarSubTrigger` and `MenubarSubContent` inside `MenubarSub`. The submenu opens beside the trigger on the right in left-to-right layouts and on the left in right-to-left layouts. Set `side="bottom"` on `MenubarSubContent` to open below the trigger.',
     purpose:
       "Menubar is a horizontal bar of top-level menu triggers, each opening a dropdown of items — the pattern you'd recognize from desktop app menu bars (File, Edit, View), adapted for the web. Use it when you have several related command groups that need to stay visible and accessible without eating vertical space, as opposed to a single Dropdown for one-off actions. The behavior and ARIA wiring live in @askrjs/ui's Menubar; @askrjs/themes re-exports the same component unchanged and layers on CSS.",
     'related-pages':
@@ -825,6 +825,14 @@ export const headingOverrides: Readonly<
       "Which menu is open is tracked internally by the Menubar root — you don't pass a controlled value or onChange for the open menu. The one prop you do control is `loop` on Menubar, which decides whether arrow-key navigation wraps from the last trigger back to the first. Individual triggers and items accept the usual disabled-style props exposed through ButtonLikeProps, letting you disable a menu or item without touching open-state logic.",
     'styling-and-tokens':
       '@askrjs/themes styles Menubar entirely through attribute selectors like [data-slot="menubar"] and [data-slot="menubar-trigger"], reading color, radius, and spacing from the shared --ak-* custom properties (--ak-color-border, --ak-color-surface, --ak-radius-lg, and so on). Open/close transitions use the ak-menubar-in and ak-menubar-out keyframe animations defined alongside the component\'s CSS. Because the component ships with no inline styling of its own, overriding a token or writing a competing selector against the same data-slot attributes is enough to reskin it without forking markup.',
+  },
+  '/docs/components/motion': {
+    presence:
+      'Use `Motion` from `@askrjs/themes/motion` with a boolean or getter for `present`. Keep the wrapper mounted so it can finish an exit transition. Choose `fade`, `scale`, `slide`, or `collapse` for the effect. For custom CSS, `MotionPresence` from `@askrjs/ui/motion` exposes the current phase through `data-motion-phase`.',
+    'keyed-lists':
+      'Pass an array or getter to `MotionList` and return a unique string or number from `by` for each item. Use `as="ul"` or `as="ol"` for list semantics. Stable keys let the component follow rows as they move, enter, or leave.',
+    'reduced-motion':
+      'Import `@askrjs/themes/default` once at the application root. The default theme respects `prefers-reduced-motion`. Check the same interaction with reduced motion enabled to confirm the content appears and disappears immediately.',
   },
   '/docs/components/native-select-and-input-otp': {
     anatomy:
@@ -919,7 +927,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Provide an accessible name for each progress indicator. The rendered progressbar exposes aria-valuenow, aria-valuemin and aria-valuemax according to value and max; verify those attributes and the value label for your application.',
     'live-examples':
-      "The example puts the linear and circular variants side by side: `value` drives the fill width on one and the ring's stroke offset on the other. Render both with a changing `value`, then with `value={null}`, to see how the indeterminate state reads before you commit to it in your own UI.",
+      'Approve the final photos to move the project from seven to eight completed tasks. `Progress` supplies the value and accessible label. Its `ProgressIndicator` child draws the filled portion of the bar.',
     purpose:
       'Progress and ProgressCircle communicate how far along a task with a known endpoint is — a linear bar or a ring, picked by layout rather than meaning. Neither is interactive: they render a value, not a control, so if what you actually have is an unknown-duration wait, use Spinner instead of forcing a fake percentage into either of these.',
     'related-pages':
@@ -980,7 +988,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Verify the trigger popup and expanded attributes, content listbox, option roles and aria-selected relationships through the rendered Select. Exercise keyboard navigation, selection and focus restoration, including disabled and dynamically removed options.',
     'live-examples':
-      'The example composes `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, and `SelectItem` the same way you will in application code — nothing in it reaches into internals. Copy it wholesale and swap in your own `SelectItem` values as a starting point.',
+      'Change the order status to filter the list. The selected value updates the count and the keyed rows. Choose All orders to bring the full list back.',
     purpose:
       "Select gives you a native-feeling listbox trigger without dictating how it looks. The headless `@askrjs/ui/select` primitive tracks the open state, the selected value, and keyboard navigation; `@askrjs/themes/select` layers on the visual trigger, popover content, and item styling you see in the demos. Reach for it when a user needs to pick exactly one value from a list that's too long or too structured for a radio group.",
     'related-pages':
@@ -1022,7 +1030,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Slider thumbs expose role="slider" and their current, minimum, maximum and orientation attributes. Test keyboard and pointer changes, focus ownership and listener cleanup when a drag ends or the component unmounts.',
     'live-examples':
-      "The examples show single-thumb sliders at different `min`, `max`, and `step` configurations, including a disabled variant. Each one is built from the same four parts — `Slider`, `SliderTrack`, `SliderRange`, `SliderThumb` — so you can trace exactly which prop changed the behavior you're looking at.",
+      'Move the slider to choose a team size between one and 25. The monthly charge updates at $12 per seat. With the slider focused, use the arrow keys to change the count by one.',
     purpose:
       "Drag a thumb along a track to pick a number within `min`/`max` — that's what `Slider` renders and manages, from volume controls to price filters. Pointer dragging, keyboard stepping, and value snapping are all handled internally, so you never have to write pointer-move math by hand. Multiple parts (`SliderTrack`, `SliderRange`, `SliderThumb`) share state through a compound id rather than props drilling.",
     'related-pages':
@@ -1060,7 +1068,7 @@ export const headingOverrides: Readonly<
     'keyboard-and-accessibility':
       'Switch exposes role="switch" and aria-checked. Test keyboard activation and checked-state changes, then verify that disabled controls suppress activation and preserve the intended tab order.',
     'live-examples':
-      "The demos cover a plain uncontrolled switch, a controlled one wired to `checked`/`onCheckedChange`, and a disabled state. Each renders as a native `<button>` under the hood, which is worth noticing if you're inspecting the DOM — there's no hidden checkbox unless you also pass `name`.",
+      'Turn off order updates to pause email notifications. The switch controls whether the weekly summary checkbox is available. The text below the controls describes the resulting schedule.',
     purpose:
       'Switch is a binary on/off control that behaves like a checkbox but reads as a toggle — think settings screens where flipping a switch has an immediate effect rather than being one of several fields submitted together. Use it when the choice is genuinely binary and the change should feel instant, not when you need a labeled yes/no inside a longer form (Checkbox usually reads better there).',
     'related-pages':
@@ -1091,16 +1099,16 @@ export const headingOverrides: Readonly<
   },
   '/docs/components/tabs': {
     anatomy:
-      'Tabs/Tab is flat: a nav-like Tabs wrapper around any number of Tab links, no content panels involved because it\'s driving navigation rather than showing/hiding content. TabsList/TabsTrigger/TabsContent looks like the ARIA tabs pattern, but the role coverage is partial: `TabsList` gets `role="tablist"` and `TabsContent` gets `role="tabpanel"`, but `TabsTrigger` itself sets no `role` at all — you need to add `role="tab"` yourself if you want the full pattern. There\'s no hidden Context tracking a current tab or associating a trigger with its panel either way.',
+      'Use `Tabs` and `Tab` for route navigation. For local panels, put `TabsTrigger` buttons inside `TabsList` and give each `TabsContent` panel an ID. Associate each trigger with its panel using `aria-controls` and each panel with its trigger using `aria-labelledby`.',
     api: 'Tab\'s props are LinkProps merged with `active` and `match` ("prefix" | "exact"), so anything your router\'s Link accepts is fair game here too. Tabs itself takes just `children`, plus an `asChild` escape hatch if you need to render a different wrapper element. TabsList, TabsTrigger, and TabsContent are effectively untyped pass-throughs — they accept your usual element props (as, asChild, class, children) with no tabs-specific props at all, which is the clearest signal that the state logic isn\'t included.',
     'edge-cases':
       "Because TabsTrigger/TabsContent don't manage state, if you forget to update data-state or conditionally render the panels, clicking a trigger will change its visual styling only in whatever way your click handler drives — nothing switches automatically. If you need a fully accessible, self-contained tabbed-panel widget with keyboard arrow navigation between tabs, you'll need to build that state and interaction logic on top of these parts yourself; it isn't shipped. For route-driven tabs, make sure `match` is set correctly (\"exact\" vs \"prefix\") or a parent route's tab will stay highlighted on child routes you didn't intend.",
     'install-and-import':
       "Both flavors come from the same place: import Tabs and Tab, or TabsList, TabsTrigger, and TabsContent, from @askrjs/themes/tabs (which, like every themes subpath, is really just the shared components barrel). Tab's props extend your router's LinkProps, so it needs to run inside your app's router context to navigate correctly. TabsList and friends have no such dependency — they're plain elements you can drop anywhere.",
     'keyboard-and-accessibility':
-      'Tab renders as a real link, so keyboard behavior — Tab key to move focus, Enter to navigate — comes for free from the browser and your router, and `aria-current="page"` on the active link is what screen readers announce as the current section; that active state is computed automatically off the current route (unless you pass `active` to override it), not something you have to track yourself. TabsList and TabsContent apply `tablist`/`tabpanel` roles, but TabsTrigger gets no role from the component — add `role="tab"` yourself, along with `aria-selected` on the active trigger and `aria-controls`/`id` pairing between a trigger and its panel, if you want full tab-pattern accessibility. Arrow-key navigation between triggers isn\'t provided either — you\'d need to add that yourself if the panel pattern requires it.',
+      'For navigation, `Tab` renders a link and marks the current destination with `aria-current="page"`. For local panels, supply `tablist`, `tab`, and `tabpanel` roles and set `aria-selected` on the active tab. The example supports Left, Right, Home, and End to move focus and select a panel.',
     'live-examples':
-      'For route-based tabs, wrap a Tabs (a styled nav element) around a Tab per destination, passing `active` or letting `match="prefix"` decide highlighting based on the current URL. For a panel-switcher, render TabsList containing one TabsTrigger per option, and pair each with a TabsContent — but you\'re responsible for tracking which one is selected and swapping data-state or conditionally rendering the matching panel yourself.',
+      'Select Items or Delivery to display a different part of the order. The selected tab is local state. For page navigation, use links with route destinations so each page has its own URL.',
     purpose:
       'This page is themes-only, since @askrjs/ui has no tabs primitive to pair it with — and "tabs" here actually names two unrelated things. Tabs/Tab is a router-aware navigation bar built on Link, for switching between routes (a settings page with URL-backed sections is the canonical case). TabsList/TabsTrigger/TabsContent, by contrast, are presentational parts shaped for the classic tabbed-panel pattern; they carry no state or panel-switching logic of their own, so wiring that up is left to you.',
     'related-pages':
@@ -1264,7 +1272,7 @@ export const headingOverrides: Readonly<
     'install-and-import':
       'VirtualTable is imported from @askrjs/ui/virtual-table; @askrjs/themes has no dedicated `/virtual-table` subpath or wrapped/restyled version of it, but — like VirtualList — the same component is re-exported through the `@askrjs/themes/components` barrel, so importing it from either package works. What does carry over regardless of which import you use is styling — the default theme\'s CSS targets [data-slot="virtual-table"] along with its header, row, and cell slots, so loading @askrjs/themes/default is enough to style it.',
     'keyboard-and-accessibility':
-      "VirtualTable doesn't implement its own keyboard navigation between cells or rows — onRowClick and the imperative selection methods are pointer and programmatic entry points, and any keyboard behavior inside a cell comes from what cellComponent renders. Because rows outside the visible range are unmounted rather than hidden, the same caveat as Virtual List applies: assistive technology and browser find-in-page only see currently-rendered rows, not the full dataset.",
+      'Focus the table and use Up and Down to change the selected row. Home and End jump to the first and last rows. Page Up and Page Down move by a viewport. Enter activates the selected row through `onRowClick`. Its event is a `MouseEvent | KeyboardEvent`, so check the event type before reading pointer coordinates.',
     'live-examples':
       "VirtualTable takes rows, rowHeight, headerHeight, getKey, and columns — an array of {id, header, cellComponent, width?} — and renders a sticky header above windowed, fixed-height rows. It fits a log viewer or an admin table with thousands of records, where you need real columns rather than one line per item and can't pay the DOM cost of rendering every row up front.",
     'related-pages':
@@ -1340,7 +1348,7 @@ export const headingOverrides: Readonly<
     'keyed-lists':
       "`<For each={items} by={item => item.id}>{(item, index) => ...}</For>` is how Askr renders collections — `each` accepts an array or a function returning one, and the `by` callback supplies a stable string or number key per item. The render callback receives the item plus an `index` accessor function (not a raw number), since an item's position can change as the list reorders.",
     'list-performance':
-      "Because `For` diffs by key rather than re-rendering every child on every source change, updating one item in a thousand-item list only touches that item's DOM node. The render callback's `index` parameter is a reactive accessor rather than a plain number specifically so that reorders don't force a full re-render of every row just to update its position — only rows that actually read the index value respond when it changes.",
+      'Each `For` row receives the original item. Reusing the same object lets Askr skip work for unchanged rows. Replacing an item reruns its row even when the key stays the same. For a timer or task that needs the latest item, capture its key and look up the current object when the callback runs.',
   },
   '/docs/core-concepts/scopes': {
     'define-a-scope':
@@ -1436,7 +1444,7 @@ export const headingOverrides: Readonly<
     overview:
       'Askr is a TypeScript application framework. Write function components, keep state with the component that owns it, and declare routes in an explicit registry. The CLI creates a project with development and build scripts so you can start with a working application.',
     prerequisites:
-      'Install Node.js 24 or later and npm. You can run the CLI with `npx`; a global installation is optional. Static output needs a static file host, while request-time server rendering needs a server runtime.',
+      'Install Node.js 26 or later and npm. You can run the CLI with `npx`; a global installation is optional. Static output needs a static file host, while request-time server rendering needs a server runtime.',
     'the-shortest-path':
       'Run `npx @askrjs/cli@latest create startkit my-app`, then `cd my-app` and `npm run dev`. Open the address printed by the development server. When the starter is running, try `npm run build` to check the production build.',
     'where-to-go-next':
@@ -1457,7 +1465,7 @@ export const headingOverrides: Readonly<
     'selection-checklist':
       "Ask whether pages need to be generated at request time (SSR), at build time (SSG), or not at all on the server (SPA); whether you need backend API routes alongside pages (full-stack); and whether you want the fuller starter with more conventions pre-wired (startkit). If you're not sure, `startkit` is the safest general-purpose default, and you can still add SSR or SSG entrypoints later using `@askrjs/askr/ssr` and `@askrjs/askr/ssg`.",
     'starter-matrix':
-      'The CLI ships five templates: `spa` (client-rendered single-page app), `ssr` (server-rendered on every request), `ssg` (fully static output), `full-stack` (server-backed app with API routes), and `startkit` (an opinionated batteries-included setup). Pick based on how much server involvement your app needs — see Choosing an Application Mode for the tradeoffs in more detail.',
+      'Choose `minimal` for a counter with one route and one test, or `startkit` for a styled workspace with sample data. Use `spa` for client-side routing, `ssr` for request-time HTML, `ssg` for static pages, and `full-stack` for server-rendered pages with an API.',
   },
   '/docs/getting-started/first-application': {
     'add-state':
@@ -1465,23 +1473,23 @@ export const headingOverrides: Readonly<
     'build-the-application':
       "Run `npm run build` from the generated project; the SPA template's build produces a client bundle only, while `ssr` and `full-stack` both also build a server bundle to run with Node — full-stack isn't client-only the way SPA is. SSG can drive `createStaticGen()` to render every route to HTML in `outputDir`. Check the build output against the application mode you picked — an SSG build should produce static files per route, while an SSR or full-stack build produces a server bundle you run with Node.",
     'create-the-project':
-      'Run `askr create spa my-app` (or another template) and `cd my-app`. Open the generated route registry — `src/pages/**/_routes.tsx` for the `spa` template, or `src/router.tsx` plus `src/routes/*.ts` for `startkit`, `ssr`, `ssg`, and `full-stack` — to see how the starter route is already wired up with `route()`.',
+      'Run `npx @askrjs/cli@latest create minimal my-counter`, then `cd my-counter`. Open `src/main.tsx` to see how the registry connects the home page to `/`. Edit the counter in `src/pages/home.tsx` and run `npm test` to check its behavior.',
     'register-a-route':
       "Routes are declared with `route(path, Component, options?)` inside a `createRouteRegistry(() => { ... })` callback, which returns the registry your application boots from. Add a new entry — `route('/about', () => <About />)` — inside the existing callback, then confirm the exported registry you pass to `createSPA` picks it up.",
   },
   '/docs/getting-started/installation': {
     'create-with-the-cli':
-      'Run it without installing anything — `npx @askrjs/cli@latest create <template> <name>` — or install `@askrjs/cli` globally (`npm install -g @askrjs/cli`) to get the `askr` command on your PATH. Template is one of `spa`, `ssr`, `ssg`, `full-stack`, or `startkit`. This scaffolds the project, installs bundled agent skills into `skills/` unless you pass `--no-skills`, and runs the install for you unless you pass `--no-install`.',
+      'Run `npx @askrjs/cli@latest create minimal my-counter` to scaffold a counter and install dependencies. Choose `startkit`, `spa`, `ssr`, `ssg`, or `full-stack` for a larger app. Use `--no-install` to inspect the generated files first. For a global `askr` command, run `npm install -g @askrjs/cli`.',
     'install-packages-directly':
       "If you're adding Askr to an existing project instead of scaffolding a new one, install `@askrjs/askr` directly with `npm install @askrjs/askr` and import from its subpaths as needed — `@askrjs/askr` for state and JSX, `@askrjs/askr/boot` for startup, `@askrjs/askr/router` for routing. The CLI itself is consumed mostly as the `askr` binary, not imported into application code — the one exception is `@askrjs/cli/ssg`, a types-only subpath for typing an `ssg.config.ts` module.",
     'runtime-requirements':
-      'You need Node.js 24 or later and npm to install and run current Askr projects; the CLI\'s `dist/cli.js` is a Node binary invoked as `askr`. Generated projects are ES modules (`"type": "module"`) and expect a modern bundler-driven dev workflow, which the CLI templates already wire up for you.',
+      'You need Node.js 26 or later and npm to install and run current Askr projects; the CLI\'s `dist/cli.js` is a Node binary invoked as `askr`. Generated projects are ES modules (`"type": "module"`) and expect a modern bundler-driven dev workflow, which the CLI templates already wire up for you.',
     'verify-the-install':
-      'Run `npm run dev` from a scaffolded project and confirm the dev server starts and the starter route renders in the browser. For a manual install, a quick sanity check is importing `state` from `@askrjs/askr` and calling it inside a component — if the getter and setter behave as expected, the runtime is wired correctly.',
+      'Run `npm run dev` and open the local URL. In the minimal starter, click the counter and check that the value increases. Run `npm run check` from a second terminal to lint, typecheck, test, and build the project.',
   },
   '/docs/getting-started/overview': {
     'published-package-baseline':
-      "The framework itself is `@askrjs/askr`, with subpath exports for `/boot`, `/router`, `/resources`, `/data`, `/ssr`, `/ssg`, `/components`, and others — each maps to its own declaration entrypoint, so import from the subpath that owns the feature you're using rather than the root barrel. Scaffolding and static builds come from `@askrjs/cli`; component and theme packages (`@askrjs/ui`, `@askrjs/themes`) are separate, versioned independently.",
+      "The framework itself is `@askrjs/askr`, with subpath exports for `/boot`, `/router`, `/resources`, `/data`, `/ssr`, `/ssg`, `/components`, and others — each maps to its own declaration entrypoint, so import from the subpath that owns the feature you're using rather than the root barrel. Scaffolding and static builds come from `@askrjs/cli`; the component and theme packages (`@askrjs/ui`, `@askrjs/themes`) ship from the same [Askr monorepo](https://github.com/askrjs/askr).",
     'what-askr-owns':
       'The runtime owns reactivity (`state()`, `derive()`, `selector()`), the JSX runtime, app startup (`createIsland`, `createSPA`, `hydrateSPA` from `@askrjs/askr/boot`), routing (`@askrjs/askr/router`), async resource loading with cancellation (`resource()` from `@askrjs/askr/resources`), and the server-side entrypoints for SSR and SSG. It also ships a scoped lifecycle model — `defineScope()` and `readScope()` — for values that need lexical ownership rather than component-local state.',
     'what-your-application-owns':
@@ -1491,7 +1499,7 @@ export const headingOverrides: Readonly<
     'composition-root':
       'Askr apps have one obvious place where the app is assembled: the call to `createIsland`, `createSPA`, or `hydrateSPA` from `@askrjs/askr/boot`, which wires the route registry to a DOM root. Keep that call in one file rather than scattering startup configuration across the app.',
     'pages-and-routes':
-      "Where routes live depends on which template you started from: the `spa` template nests route files as `src/pages/**/_routes.tsx`, while `startkit` (the CLI's actual default template) and `ssr`/`ssg`/`full-stack` use a flatter `src/router.tsx` plus `src/routes/*.ts`. Match whichever shape your generated project already has rather than assuming one convention across templates. A page or route file should own URL-reachable shell and composition; domain logic, queries, and mutations belong in a feature folder (e.g. `src/features/<feature>/`), not inline in the route.",
+      'In `minimal`, the registry lives in `src/main.tsx`. In `spa`, look under `src/pages/` for the branch-specific `_routes.tsx` files. StartKit uses `src/router.tsx` and `src/routes/`. The `ssr`, `ssg`, and `full-stack` starters use `src/routes.tsx`. Keep reusable queries and mutations in feature modules.',
     'server-boundary':
       "Code that talks to request data, auth context, or a database belongs behind the server-facing entrypoints — `@askrjs/askr/ssr`'s `renderRouteRequest` and friends, or route `loader`s — not inside components that also render in the browser. Keep transport and DTO mapping in an adapters layer (`src/adapters/`) so a page component never imports a generated API client directly.",
     'tests-and-generated-artifacts':
@@ -1511,7 +1519,7 @@ export const headingOverrides: Readonly<
     'failure-states':
       'Check accessible names, roles, ARIA relationships, keyboard activation and focus order in the rendered application. Disabled controls must suppress activation and follow the documented tab-order behavior. Test overlay focus restoration after close and teardown, including nested compositions.',
     'goal-and-architecture':
-      'Public UI components own their documented interaction and accessibility behavior. The 0.5 contract exposes components and props; static accessibility metadata and its type aliases remain private. Test observable roles, relationships, keyboard handling and focus rather than importing internal descriptions.',
+      'Public UI components own their documented interaction and accessibility behavior. Use the published components and props to build the interaction. Test observable roles, relationships, keyboard handling and focus rather than importing internal descriptions.',
     implementation:
       'Compose the public components and let each owning root manage its state and focus. Use asChild when a different host element is needed, and test its disabled, keyboard and ref behavior. Custom controls must explicitly provide appropriate roles, labels, interaction and teardown.',
     verification:
@@ -1791,7 +1799,7 @@ export const headingOverrides: Readonly<
     'accessible-labeling':
       'Icons and logos render aria-hidden="true" and skip a <title> element until you pass one — that\'s the decorative default. Passing title="Search" (or similar) drops aria-hidden and adds a real <title> node inside the SVG, which is what you want on a mark that carries meaning on its own. For icon-only buttons, prefer an aria-label on the button itself over relying on the icon\'s title.',
     'brand-logos':
-      '@askrjs/logos covers five marks — GitHub, Facebook, Microsoft, Apple, and Google — imported by name from the package root (GitHubLogo, FacebookLogo, and so on). Root imports support tree shaking. The 0.5 migration removes individual logo subpaths and factory helpers; use IconBase and IconProps from @askrjs/askr/foundations/icon for custom marks. Apple and GitHub inherit currentColor so they follow surrounding text; Facebook, Google, and Microsoft keep fixed brand colors so the marks stay recognizable regardless of theme.',
+      '@askrjs/logos covers five marks — GitHub, Facebook, Microsoft, Apple, and Google — imported by name from the package root (GitHubLogo, FacebookLogo, and so on). Root imports support tree shaking. Use IconBase and IconProps from @askrjs/askr/foundations/icon for custom marks. Apple and GitHub inherit currentColor so they follow surrounding text; Facebook, Google, and Microsoft keep fixed brand colors so the marks stay recognizable regardless of theme.',
     'icon-contract':
       'Every icon from @askrjs/lucide and every logo from @askrjs/logos renders through the same shared contract from @askrjs/askr/foundations: data-slot="icon", a data-icon name, a data-size token (sm/md/lg/xl) when you use one of the named sizes, and data-decorative="true" when no title is set. Size and stroke width also resolve through CSS custom properties (--ak-icon-size, --ak-icon-stroke-width), so a theme can restyle icons globally without touching component code.',
     'lucide-imports':
@@ -1959,13 +1967,13 @@ export const headingOverrides: Readonly<
   },
   '/docs/reference/compatibility': {
     'clean-breaks':
-      "Askr's public API favors one vocabulary per concept rather than keeping deprecated aliases around — for example, reactive scope is `defineScope()`/`readScope()` with no legacy `useContext`-style alias shipped alongside it. When a release renames or removes an export, expect it to be gone rather than soft-deprecated, so pin versions deliberately if you can't absorb that immediately.",
+      'Use Node.js 26 or later. Configure `askrLint` from `@askrjs/lint` in `vite.config.ts` and run `vp lint` for framework checks. Use the project’s `npm run check` for full validation. Install agent skills through GitHub CLI. Remove references to `ssrCleanupFns` from SSR code.',
     'latest-published-scope':
       'This site documents the @askrjs package set installed by its lockfile. The checked-in API and CLI snapshots are verified against those installed artifacts, while package versions stay internal rather than being rendered into guide and API pages.',
     'migration-checklist':
-      'Before upgrading, diff the exports on the relevant API Index pages against what your code currently imports — a missing symbol there means it moved or was removed, not that the docs are stale. Re-run your test suite with `matchRoute` from `@askrjs/askr/router` and query mocks from `@askrjs/askr/testing` after any upgrade, since router and query-state shapes are exactly the kind of thing a minor bump can quietly change.',
+      'Check that `For` callbacks read the current item by key when work runs later. Update controlled inputs synchronously in their event handlers. Check submenu placement and test both keyboard and mouse activation in virtual tables. Rebuild static pages and test hydration with the new runtime.',
     'package-alignment':
-      "The @askrjs packages are developed and released together but versioned independently per package.json, so it's possible to end up with mismatched versions if you bump one without the others. When debugging a type or runtime mismatch, check that your installed @askrjs/askr, @askrjs/ui, @askrjs/themes, and @askrjs/server versions were all published around the same time before assuming it's a bug.",
+      'Askr packages ship together from [askrjs/askr](https://github.com/askrjs/askr). Use `npm ls @askrjs/askr @askrjs/ui @askrjs/themes @askrjs/server` to check installed versions and peer dependencies. Update the CLI and schema together when generating OpenAPI clients.',
   },
   '/docs/reference/custom-runtimes': {
     'public-application-entrypoints':
@@ -2011,9 +2019,9 @@ export const headingOverrides: Readonly<
     'runtime-packages':
       '@askrjs/askr is the core: `state()`, `derive()`, `selector()`, `defineScope()`/`readScope()`, the JSX runtime, and app startup helpers under its /boot, /router, /resources, /data, /fx, and /testing subpaths. Auxiliary runtime concerns — timing helpers, async resources, query caching — live as subpath exports on this same package rather than as separate installs.',
     'server-packages':
-      '@askrjs/server hosts HTTP handling, middleware, routing, auth integration, MCP support, and OpenAPI generation behind subpaths like /http, /middleware, /router, /mcp, and /openapi. @askrjs/node and @askrjs/auth sit alongside it for Node-specific adapters and JWT/OIDC auth flows, while @askrjs/testing exercises the same Web Request/Response boundary in process without opening a port.',
+      'Use `@askrjs/server` for HTTP, middleware, routing, MCP, and OpenAPI. `@askrjs/node` provides Node adapters and `@askrjs/auth` handles authentication. Use `@askrjs/orm` for database schemas and migrations with PostgreSQL or SQLite. Exercise HTTP handlers in process with `@askrjs/testing`.',
     'tooling-packages':
-      '@askrjs/vite provides the build integration (with a /server subpath for SSR dev tooling), @askrjs/cli scaffolds and runs projects, and @askrjs/schema, @askrjs/i18n, @askrjs/otel, @askrjs/logos, @askrjs/lucide, @askrjs/monaco, @askrjs/fetch, and @askrjs/charts round out validation, localization, telemetry, icons, editor embedding, HTTP client, and charting concerns as separate installs.',
+      'Use `@askrjs/cli` for scaffolding, generation, and static builds. Add `@askrjs/vite` for JSX and server rendering and `@askrjs/lint` for framework checks in Vite Plus. Use `@askrjs/schema` for validation, `@askrjs/fetch` for typed HTTP clients, `@askrjs/i18n` for localization, and `@askrjs/otel` for telemetry.',
     'ui-packages':
       '@askrjs/ui ships headless, unstyled primitives — button, dialog, select, table, and so on — with no visual opinion baked in. @askrjs/themes wraps most of those primitives with a styled, ready-to-use component per subpath (accordion, card, tooltip, etc.), plus a default token stylesheet at @askrjs/themes/default/tokens.css.',
   },
@@ -2259,9 +2267,9 @@ export const headingOverrides: Readonly<
   },
   '/docs/tooling': {
     'cli-workflow':
-      'The askr binary from @askrjs/cli covers the project lifecycle from one entry point: create and add scaffold application code; analyze, check, doctor, and repair validate it; database, openapi, and ssg cover generated contracts and delivery; and outdated, update, and upgrade handle dependency maintenance. Run askr --help for the generated current command list, or askr <command> --help for command-specific flags. Every subcommand hangs off the single askr executable -- there are no separate compatibility binaries like askr-create or askr-add.',
+      'Use `askr create` to scaffold a project and `askr add` to generate pages, actions, database definitions, or provider authentication. Run `npm run lint` to check your code with `vp lint` and the `@askrjs/lint` preset. The generated `npm run check` task also runs type checks, tests, and the production build.',
     'generated-artifacts':
-      "CLI commands write real, ready-to-run files rather than TODO-filled stubs. askr create produces a full project tree plus .askr/blueprint.json and .askr/builder-brief.md describing which template was picked and why, and askr add page/add action register new files directly into src/pages/app/_routes.tsx or src/pages/public/_routes.tsx depending on --branch. askr openapi writes a deterministic YAML document by loading a TypeScript module's default export and calling its toOpenApiDocument() method, and askr ssg writes a static HTML tree plus an incremental-build manifest. All of these writes are atomic, so a crash mid-run doesn't leave a half-written artifact behind.",
+      'The CLI writes the project blueprint to `.askr/blueprint.json` and the builder brief to `.askr/builder-brief.md`. In a SPA, `askr add page` updates the branch route file. In a full-stack project, `askr add action` writes the descriptor, server handler, test, and authorization entries. Use `askr openapi` to generate the API contract and `askr ssg` to publish HTML.',
     'safe-updates':
       "askr outdated, update, and upgrade are read-only discovery followed by opt-in write: outdated lists what's available without touching anything, update applies only safe range changes, and upgrade additionally allows major bumps for stable packages and breaking minor bumps for 0.x packages — targeting whatever version the registry's latest tag currently resolves to, with no cap at one major version per run, so a 1.x package can jump straight to 4.x in a single upgrade if that's what's published. Upgrade enforces peer requirements by default; --force/-f deliberately selects tag targets without those compatibility checks. None of the three commands touches a lockfile, runs installs or lifecycle scripts, or edits overrides, resolutions, catalogs, or packageManager metadata; they only rewrite dependency version strings in package.json.",
     'vite-integration':
@@ -2279,9 +2287,9 @@ export const headingOverrides: Readonly<
   },
   '/docs/tooling/cli-overview': {
     'available-commands':
-      'askr --help is the generated source of truth for the current command set. It covers scaffolding and generation; analysis, diagnosis, repair, and full project checks; database, OpenAPI, and SSG workflows; agent skills; and dependency maintenance. The command table rendered below comes directly from the installed CLI snapshot, and each command accepts its own --help flag for command-specific usage and examples.',
+      'Run `askr --help` to list the commands in your installed CLI. Use `askr add --help` for the available generators and `askr create --help` for the starter templates. The command table below comes from the installed package.',
     'ci-usage':
-      'Several commands fit CI directly: askr analyze --check and askr check fail on project diagnostics, askr openapi --check fails without writing when the checked-in artifact drifts, askr database validate checks an installed @askrjs/orm schema, and askr outdated --json emits deterministic machine-readable output. Because update and upgrade never run an install or touch a lockfile, they can be followed by the normal install-and-test job. --workspace and --tag flags let a dependency-maintenance matrix target one package or one dist-tag at a time.',
+      'Run `npm run check` in a generated app to lint, typecheck, test, and build it. For an API, use `askr openapi --check` to catch a stale contract. In a database project, run `askr database validate` to check the generated artifacts against the `@askrjs/orm` schema.',
     'help-and-version':
       "Running askr with no arguments, or with --help/-h, prints the same top-level help text: a usage line, the command table, global options, and a handful of worked examples. --version (or -v) prints the installed @askrjs/cli version by walking up from the executable's directory until it finds the package.json whose name is @askrjs/cli. An unrecognized command prints Unknown command: <name> and points you back at askr --help rather than silently doing nothing.",
     'project-local-execution':
@@ -2289,13 +2297,13 @@ export const headingOverrides: Readonly<
   },
   '/docs/tooling/create': {
     'agent-skills':
-      "New projects get the bundled Askr skills copied into skills/ automatically as part of create, covering route-first structure, API integration, auth, realtime UX, accessibility, and more. Pass --no-skills to get a minimal scaffold without them -- for example if the target project already has its own skills/ conventions you don't want overwritten. You can always add them later with askr skills install.",
+      'The builder brief recommends skills for your starter. Run `gh skill install askrjs/askr` to select skills from the monorepo. Use `askr skills review list` to see the available checks for generated applications.',
     'install-control':
       'By default askr create stages a complete project, runs the dependency install, and publishes the project directory only after installation succeeds. Pass --no-install to skip installation and publish the scaffold for manual review instead -- useful in CI, offline environments, or when you want to inspect package.json first. If installation fails, the CLI removes the staged output, reports that no project files were published, and exits unsuccessfully.',
     'product-prompts':
       'askr create --prompt "<description>" [name] skips template selection entirely: the CLI reads the prompt text and deterministically picks the closest-fitting template, then writes .askr/blueprint.json and .askr/builder-brief.md capturing that decision so you (or an agent) can see the reasoning afterward. The same flag works alongside an explicit template name if you want to pin the template but still get a tailored blueprint. This is the path the docs recommend when you\'re not sure whether you need SSR, SSG, or a full-stack app yet.',
     'published-templates':
-      "askr create [template] <name> accepts one of five bundled templates: startkit, spa, ssr, ssg, and full-stack, stored under the package's templates/ directory. Interactive template selection only triggers when the name is also omitted (`askr create` with nothing) or when `--prompt` is passed — running `askr create my-app` with a name but no template silently defaults to startkit rather than asking, so name it explicitly if you don't want the default. Each template is a complete, runnable project -- there's no post-generation step where you delete demo code before it resembles a real app.",
+      'Run `askr create` to choose interactively. The six templates are `minimal`, `startkit`, `spa`, `ssr`, `ssg`, and `full-stack`. A name alone, as in `askr create my-app`, selects StartKit. For a single counter page, use `askr create minimal my-counter`.',
   },
   '/docs/tooling/dependency-updates': {
     outdated:
@@ -2313,19 +2321,19 @@ export const headingOverrides: Readonly<
     'ci-contract':
       "A typical CI setup runs askr openapi --check as a required step before merge, so any handler or type change that shifts the API surface without a matching openapi.yml commit fails loudly. Because --entry and --output both have sane defaults (src/api.ts and ./openapi.yml), most projects don't need to pass any flags at all in the CI step -- the command only needs overrides when the API module or artifact path differs from convention.",
     'generate-a-client':
-      'askr generate produces an @askrjs/fetch typed client from an OpenAPI document, separate from the openapi command itself. Where askr openapi produces the contract, askr generate consumes it -- the natural sequence in a project is to regenerate the OpenAPI artifact first, then regenerate the client against it, so the two stay in lockstep.',
+      'Run `askr generate ./openapi.yml -o ./generated/api` to create an `@askrjs/fetch` client and validators. Keep `@askrjs/schema` and the CLI aligned so both interpret regular expression patterns with the Unicode flag. Use `askr generate ./openapi.yml -o ./generated/api --check` to detect stale files in CI.',
     'generate-open-api':
       'askr openapi [--entry <path>] [--output <path>] loads a TypeScript module (default src/api.ts) whose default export exposes a toOpenApiDocument() method, and writes the result as deterministic YAML (default ./openapi.yml) atomically. Because the output is deterministic, running it twice against unchanged source produces byte-identical files, which is what makes the --check mode below meaningful.',
   },
   '/docs/tooling/skills': {
     'install-skills':
-      "askr skills install [--cwd <dir>] [--force] copies the bundled Askr skills into a project's skills/ directory. It refuses to write into a non-empty skills/ directory unless you pass --force, which protects hand-authored or previously customized skills from being silently overwritten. New projects created with askr create already get this treatment automatically unless --no-skills was passed.",
+      'Run `gh skill install askrjs/askr` to choose from the [Askr skills](https://github.com/askrjs/askr/tree/main/skills). For a Codex project, run `gh skill install askrjs/askr askr-routing-layouts --agent codex --scope project` from the project root.',
     'project-ownership':
-      "Because sync only ever touches askr-* prefixed folders, any custom skill you add under a different name survives every sync indefinitely -- the bundled skills and your project-specific ones coexist in the same skills/ directory without stepping on each other. That naming convention is the entire mechanism; there's no separate manifest or config file tracking which folders are bundled versus custom.",
+      'Use `--scope project` to install a skill for one repository or `--scope user` to use it across projects. Review any local edits to older copies in `skills/` before removing them.',
     'review-workflow':
-      "askr skills review <prompt-id> [--cwd <dir>] [--json] evaluates generated output against a deterministic rubric -- for example askr skills review foundation --cwd ./candidate-app checks a candidate project against the foundation prompt's rules, and askr skills review list shows the available prompt ids. Rubrics check concrete things like whether obsolete boolean or guest-string auth declarations show up in the code, or whether styling uses CSS var(--...) tokens and data-slot attributes instead of ad hoc classes.",
-    'sync-skills':
-      'askr skills sync [--cwd <dir>] [--force] is the update path for an existing project: it overwrites the bundled askr-* skill folders with the current versions and removes any askr-* folders that are no longer part of the bundle, while leaving unrelated custom skill folders untouched. Run it after upgrading @askrjs/cli to pick up skill content changes without hand-diffing each file.',
+      'Run `askr skills review list` to see the review prompts. Use `askr skills review foundation --cwd ./candidate-app` to check a generated project, or add `--json` for machine-readable output. Verify findings by exercising the affected interaction in the application.',
+    'update-skills':
+      'Run `gh skill list` to see installed skills. Preview the changes with `gh skill update askr-routing-layouts --dry-run`, then run `gh skill update askr-routing-layouts` to apply them.',
   },
   '/docs/tooling/ssg': {
     configuration:

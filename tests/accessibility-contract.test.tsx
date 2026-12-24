@@ -7,7 +7,7 @@ describe('site accessibility contracts', () => {
   it('should keep the visible search shortcut supplemental to the button name', () => {
     const html = renderToStringSync(() => <DocsSearch />);
     const trigger = html.match(
-      /<button[^>]*class="[^"]*docs-search__trigger[^"]*"[\s\S]*?<\/button>/
+      /<button[^>]*class="[^"]*docs-search__trigger[^"]*"[\s\S]*?<\/button>/u
     )?.[0];
 
     expect(trigger).toBeDefined();
@@ -19,7 +19,7 @@ describe('site accessibility contracts', () => {
   it('should use a distinct accessible name for the footer home destination', () => {
     const html = renderToStringSync(() => <SiteFooter />);
 
-    expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Home<\/a>/);
-    expect(html).not.toMatch(/<a[^>]*href="\/"[^>]*>Overview<\/a>/);
+    expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Home<\/a>/u);
+    expect(html).not.toMatch(/<a[^>]*href="\/"[^>]*>Overview<\/a>/u);
   });
 });

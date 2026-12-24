@@ -2,56 +2,71 @@ import { InlineProse } from './prose';
 import { Link, currentRoute } from '@askrjs/askr/router';
 import { ArrowLeftIcon } from '@askrjs/lucide';
 import { apiManifest } from './api-manifest';
+import { apiMembers, apiProse } from './api-prose';
+import { apiRoute } from './api-route';
 import { apiSymbolSets, type ApiSymbolDefinition } from './api-snapshot';
 import { resolveDocsRoute } from './catalog';
 
 function ApiSymbolList({
   symbols,
+  importName,
 }: {
   symbols: readonly ApiSymbolDefinition[];
+  importName: string;
 }) {
   return (
     <>
-      {symbols.map((symbol) => (
-        <article id={symbol.anchor} class="api-symbol" key={symbol.name}>
-          <h3>
-            <a href={`#${symbol.anchor}`}>
-              <code>{symbol.name}</code>
-            </a>
-            {symbol.typeOnly && <span>type</span>}
-          </h3>
-          <pre>
-            <code>{symbol.signature}</code>
-          </pre>
-          {symbol.summary && (
-            <p class="api-symbol__summary">
-              <InlineProse text={symbol.summary} />
-            </p>
-          )}
-          {symbol.remarks && (
-            <p class="api-symbol__remarks">
-              <InlineProse text={symbol.remarks} />
-            </p>
-          )}
-          {symbol.tags?.example?.map((example) => (
+      {symbols.map((symbol) => {
+        const members = apiMembers(symbol);
+        return (
+          <article id={symbol.anchor} class="api-symbol" key={symbol.name}>
+            <h3>
+              <a href={`#${symbol.anchor}`}>
+                <code>{symbol.name}</code>
+              </a>
+              {symbol.typeOnly && <span>type</span>}
+            </h3>
             <pre>
-              <code>{example}</code>
+              <code>{symbol.signature}</code>
             </pre>
-          ))}
-          {symbol.members && symbol.members.length > 0 && (
-            <dl class="api-symbol__members">
-              {symbol.members.map((member) => (
-                <div>
-                  <dt>
-                    <code>{member.name}</code>
-                  </dt>
-                  <dd>{member.summary || member.signature}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </article>
-      ))}
+            {symbol.summary && (
+              <p class="api-symbol__summary">
+                <InlineProse text={apiProse(symbol.summary, importName)} />
+              </p>
+            )}
+            {symbol.remarks && (
+              <p class="api-symbol__remarks">
+                <InlineProse text={apiProse(symbol.remarks, importName)} />
+              </p>
+            )}
+            {symbol.tags?.example?.map((example) => (
+              <pre>
+                <code>{example}</code>
+              </pre>
+            ))}
+            {members.length > 0 && (
+              <dl class="api-symbol__members">
+                {members.map((member) => (
+                  <div key={member.name}>
+                    <dt>
+                      <code>{member.name}</code>
+                    </dt>
+                    <dd>
+                      {member.summary ? (
+                        <InlineProse
+                          text={apiProse(member.summary, importName)}
+                        />
+                      ) : (
+                        <code>{member.signature}</code>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </article>
+        );
+      })}
     </>
   );
 }
@@ -59,9 +74,7 @@ function ApiSymbolList({
 export default function ApiPage() {
   const route = resolveDocsRoute(currentRoute());
   const entrypoint = apiManifest.find(
-    (candidate) =>
-      `/docs/reference/api/${candidate.packageName.slice('@askrjs/'.length)}/${candidate.slug}` ===
-      route
+    (candidate) => apiRoute(candidate) === route
   );
   if (!entrypoint)
     return (
@@ -83,25 +96,19 @@ export default function ApiPage() {
       </nav>
       <header class="docs-article__header">
         <div class="docs-eyebrow">
-          <span>Generated API snapshot</span>
+          <span>API reference</span>
         </div>
         <h1>{entrypoint.importName}</h1>
         <p>
-          Exports from the declarations published in {entrypoint.packageName}.
-          Signatures reflect the published artifact.
+          {symbols.length} exports from {entrypoint.packageName}
         </p>
       </header>
       <section aria-labelledby="exports">
         <h2 id="exports" class="anchored-heading">
           <a href="#exports">Exports</a>
         </h2>
-        <p>
-          This entrypoint publishes {symbols.length} exports. Use the anchored
-          symbol rows for direct links. Type-only exports are labeled separately
-          from runtime values.
-        </p>
         <div class="api-symbols">
-          <ApiSymbolList symbols={symbols} />
+          <ApiSymbolList symbols={symbols} importName={entrypoint.importName} />
         </div>
       </section>
       <nav class="docs-pagination" aria-label="Documentation pagination">

@@ -25,7 +25,7 @@ async function expectVerticalChildren(locator: Locator): Promise<void> {
   }
 }
 
-async function gridColumnCount(locator: Locator): Promise<number> {
+function gridColumnCount(locator: Locator): Promise<number> {
   return locator.evaluate(
     (element) => getComputedStyle(element).gridTemplateColumns.split(' ').length
   );
@@ -109,7 +109,7 @@ test.describe('marketing page layout', () => {
             const links = page.locator('.landing-paths__grid a');
             await expect(links).toHaveCount(4);
             for (const link of await links.all()) {
-              expect(await link.getAttribute('href')).toMatch(/^\/docs/);
+              expect(await link.getAttribute('href')).toMatch(/^\/docs/u);
             }
           } else {
             await expectVerticalChildren(

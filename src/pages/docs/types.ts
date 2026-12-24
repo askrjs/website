@@ -45,6 +45,7 @@ export type DocsSectionDefinition = {
   label: string;
   landingRoute: `/docs${string}`;
   pages: readonly DocsPageDefinition[];
+  groups: readonly string[];
 };
 
 export type DocsSearchRecord = {

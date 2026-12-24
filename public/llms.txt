@@ -29,7 +29,7 @@ Use the documentation links below as the primary source for Askr APIs and usage.
 - [Rendering](https://askrjs.com/docs/rendering/index.md): Client rendering, SSR, streaming, hydration, islands, and static generation.
 - [Server and APIs](https://askrjs.com/docs/server/index.md): Server applications, actions, typed APIs, authentication, middleware, and MCP.
 - [UI and components](https://askrjs.com/docs/components/index.md): Headless accessible primitives, themed components, icons, charts, and editor integrations.
-- [Tooling](https://askrjs.com/docs/tooling/index.md): CLI workflows for creating, analyzing, generating, checking, and upgrading projects.
+- [Tooling](https://askrjs.com/docs/tooling/index.md): Scaffold with the CLI, lint with `vp lint` and `@askrjs/lint`, and check projects with `npm run check`.
 - [API reference](https://askrjs.com/docs/reference/index.md): Package entry points, exported APIs, CLI reference, and release notes.
 
 ## Shipping an application
@@ -38,7 +38,7 @@ Use these guides to review failure handling, deployment, accessibility, and runt
 
 - [Guides: production finish bar](https://askrjs.com/docs/guides/index.md): The checklist every task-oriented guide ends on — error boundaries around what can fail, mutations invalidating the right query keys, auth-gated routes marked runtime-only, `askr openapi --check` passing in CI.
 - [Production readiness](https://askrjs.com/docs/guides/production-readiness/index.md): Wiring `onError`, health probes, and OpenTelemetry so a broken deploy fails loudly instead of serving errors quietly.
-- [Accessibility](https://askrjs.com/docs/guides/accessibility/index.md): Using `@askrjs/ui`'s typed `*_A11Y_CONTRACT` exports to verify keyboard behavior, focus handling, and ARIA roles instead of trusting a component's look.
+- [Accessibility](https://askrjs.com/docs/guides/accessibility/index.md): Test keyboard behavior, focus handling, and ARIA roles in rendered components.
 - [Determinism and runtime rules](https://askrjs.com/docs/core-concepts/determinism/index.md): The render-purity, hook-order, and no-mutation-during-render rules the runtime enforces with a specific thrown error, not silent misbehavior.
 
 ## Project
@@ -49,6 +49,6 @@ Use these guides to review failure handling, deployment, accessibility, and runt
 ## Optional
 
 - [Complete documentation corpus](https://askrjs.com/llms-full.txt): All documentation pages and generated API signatures combined into one Markdown document.
-- [Askr source](https://github.com/askrjs/askr): Framework runtime and public package source.
-- [Example applications](https://github.com/askrjs/askr-examples): Complete applications demonstrating Askr patterns.
+- [Askr source](https://github.com/askrjs/askr): Monorepo for all Askr packages and example applications.
+- [Example applications](https://github.com/askrjs/askr/tree/main/examples): Complete applications demonstrating Askr patterns.
 - [Website source](https://github.com/askrjs/website): Source for this documentation website.

@@ -1,4 +1,5 @@
 import { apiManifest } from './api-manifest';
+import { apiRoute } from './api-route';
 import {
   descriptionOverrides,
   lateHeadingOverrides,
@@ -17,10 +18,10 @@ import type {
 
 function slug(value: string): string {
   return value
-    .replace(/&/g, 'and')
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/[^a-zA-Z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+    .replaceAll('&', 'and')
+    .replaceAll(/([a-z0-9])([A-Z])/gu, '$1-$2')
+    .replaceAll(/[^a-zA-Z0-9]+/gu, '-')
+    .replaceAll(/^-|-$/gu, '')
     .toLowerCase();
 }
 
@@ -51,28 +52,28 @@ type PageInput = {
 function guidance(group: string, title: string, heading: string): string {
   const subject = title.toLowerCase();
   const topic = heading.toLowerCase();
-  if (/install|import|runtime requirement|package/.test(topic)) {
+  if (/install|import|runtime requirement|package/u.test(topic)) {
     return `Install only the package that owns ${subject}, then import from its published entrypoint. Keep the version aligned with package-lock.json so the example, declaration files, and runtime behavior describe the same release.`;
   }
-  if (/keyboard|accessibility|aria|focus|dismissal/.test(topic)) {
+  if (/keyboard|accessibility|aria|focus|dismissal/u.test(topic)) {
     return `Exercise ${subject} without a pointer: move focus into the feature, complete its primary action, cancel it, and return focus to the trigger. Supply an accessible name in application code and test the final themed markup with a screen reader.`;
   }
-  if (/state|controlled|selection|view/.test(topic)) {
+  if (/state|controlled|selection|view/u.test(topic)) {
     return `Choose one owner for ${subject} state. Pass the current value down, handle changes at that owner, and derive display-only values instead of copying them into another state cell. This keeps rerenders and URL or server synchronization predictable.`;
   }
-  if (/error|failure|rejected|empty|pending|loading/.test(topic)) {
+  if (/error|failure|rejected|empty|pending|loading/u.test(topic)) {
     return `Handle this state next to the ${subject} operation that can produce it. Preserve the last useful context, expose a retry or recovery action, and avoid turning cancellation or an expected empty result into an application error.`;
   }
-  if (/server|ssr|stream|hydrate|static|document/.test(topic)) {
+  if (/server|ssr|stream|hydrate|static|document/u.test(topic)) {
     return `Keep the first ${subject} render deterministic. Read request data before rendering, serialize only the data the browser needs, and move DOM-only work into lifecycle-owned tasks so generated or server markup can hydrate without replacement.`;
   }
-  if (/route|path|navigation|url|redirect|policy/.test(topic)) {
+  if (/route|path|navigation|url|redirect|policy/u.test(topic)) {
     return `Declare this ${subject} behavior in the route registry, not inside an unrelated component. Build destinations from route parameters, keep URL-owned state in the URL, and enforce access decisions on the server path as well as during browser navigation.`;
   }
-  if (/production|verify|checklist|test|diagnostic/.test(topic)) {
+  if (/production|verify|checklist|test|diagnostic/u.test(topic)) {
     return `Verify ${subject} at its real boundary: test the success path, the failure or cancellation path, keyboard behavior where applicable, and the production build. For SSR or SSG, inspect the generated HTML before relying on hydration.`;
   }
-  if (/overview|purpose|goal|when to|choosing|selection/.test(topic)) {
+  if (/overview|purpose|goal|when to|choosing|selection/u.test(topic)) {
     return `${title} belongs to the ${group.toLowerCase()} layer. Use it when that layer owns the lifecycle or contract; keep simpler local behavior in state or ordinary components, and move network or request authority to the server boundary.`;
   }
   return `Implement ${heading.toLowerCase()} at the ${subject} boundary: make inputs visible at the call site, keep cleanup with the work that created it, and render the success, unavailable, and failure states where a user can act on them.`;
@@ -947,16 +948,18 @@ function componentPages(
 ) {
   return inputs.map((value) => {
     const input = typeof value === 'string' ? { title: value } : value;
-    const uiPackages = (input.ui ?? []).length
-      ? input.ui!.map((path) => packageReference('ui', `@askrjs/ui/${path}`))
-      : input.ui
-        ? []
-        : [packageReference('ui')];
-    const themesPackages = (input.themes ?? []).length
-      ? input.themes!.map((path) =>
-          packageReference('themes', `@askrjs/themes/${path}`)
-        )
-      : [packageReference('themes')];
+    const uiPackages =
+      (input.ui ?? []).length > 0
+        ? input.ui!.map((path) => packageReference('ui', `@askrjs/ui/${path}`))
+        : input.ui
+          ? []
+          : [packageReference('ui')];
+    const themesPackages =
+      (input.themes ?? []).length > 0
+        ? input.themes!.map((path) =>
+            packageReference('themes', `@askrjs/themes/${path}`)
+          )
+        : [packageReference('themes')];
     return definePage('UI & Components', section, 'components', {
       ...input,
       headings: input.headings ?? componentStructure,
@@ -993,6 +996,14 @@ const foundations = componentPages('Foundations', [
   'Customization',
   'Structures',
   'Portals and Layers',
+  {
+    title: 'Motion',
+    description:
+      'Animate entry, exit, and list reordering with Motion, MotionPresence, and MotionList.',
+    ui: ['motion'],
+    themes: ['motion'],
+    headings: ['Presence', 'Keyed lists', 'Reduced motion'],
+  },
   'Collections',
   'Interaction Policies',
   'Focus and Dismissal',
@@ -1290,7 +1301,11 @@ const tooling = sectionPages('Tooling', 'Tooling', 'tooling', [
       'Generated artifacts',
       'Safe updates',
     ],
-    packages: [packageReference('cli'), packageReference('vite')],
+    packages: [
+      packageReference('cli'),
+      packageReference('lint'),
+      packageReference('vite'),
+    ],
   },
   {
     title: 'CLI Overview',
@@ -1311,7 +1326,7 @@ const tooling = sectionPages('Tooling', 'Tooling', 'tooling', [
       'Install control',
       'Agent skills',
     ],
-    keywords: ['startkit', 'spa', 'ssr', 'ssg', 'full-stack'],
+    keywords: ['startkit', 'minimal', 'spa', 'ssr', 'ssg', 'full-stack'],
   },
   {
     title: 'Page and Action Generation',
@@ -1336,6 +1351,7 @@ const tooling = sectionPages('Tooling', 'Tooling', 'tooling', [
   {
     title: 'SSG Commands',
     path: 'ssg',
+    packages: [packageReference('cli', '@askrjs/cli/ssg')],
     headings: [
       'Configuration',
       'Output directory',
@@ -1352,7 +1368,7 @@ const tooling = sectionPages('Tooling', 'Tooling', 'tooling', [
     path: 'skills',
     headings: [
       'Install skills',
-      'Sync skills',
+      'Update skills',
       'Review workflow',
       'Project ownership',
     ],
@@ -1584,7 +1600,7 @@ const authoredPages = [
       {
         id: 'choose-a-project',
         title: 'Choose a project',
-        body: 'Askr is open source under Apache 2.0. Start with the repository that owns the behavior you want to improve: askr for the runtime and router, askr-ui for interactions, askr-themes for visual styling, askr-server for HTTP applications, or website for these docs. Find the repositories on [GitHub](https://github.com/askrjs).',
+        body: 'Askr is open source under Apache 2.0. The [askrjs/askr monorepo](https://github.com/askrjs/askr) contains all Askr packages and example apps. In `packages/`, look in `askr` for the runtime and router, `ui` for component behavior, `themes` for styling, and `server` for HTTP applications. To edit these docs, use [askrjs/website](https://github.com/askrjs/website).',
       },
       {
         id: 'start-with-a-small-change',
@@ -1594,12 +1610,12 @@ const authoredPages = [
       {
         id: 'verify-the-result',
         title: 'Verify the result',
-        body: 'Follow the repository contribution instructions and run the checks relevant to your change. For UI work, check keyboard interaction, focus, light and dark themes, and narrow screens. For rendering changes, verify browser behavior and generated or server-rendered HTML.',
+        body: 'Follow the [Askr contribution guide](https://github.com/askrjs/askr/blob/main/CONTRIBUTING.md) or the [website contribution guide](https://github.com/askrjs/website/blob/main/CONTRIBUTING.md) and run the checks relevant to your change. For UI work, check keyboard interaction, focus, light and dark themes, and narrow screens. For rendering changes, verify browser behavior and generated or server-rendered HTML.',
       },
       {
         id: 'get-in-touch',
         title: 'Get in touch',
-        body: 'Open an issue in the relevant GitHub repository, or [email the maintainers](mailto:contribute@askrjs.com) if you need help finding the right place. Share the problem or example you care about; you do not need a complete proposal to begin a discussion.',
+        body: 'Report problems with packages or examples in [Askr issues](https://github.com/askrjs/askr/issues) and problems with these docs in [website issues](https://github.com/askrjs/website/issues). If you need help finding the right place, [email the maintainers](mailto:contribute@askrjs.com).',
       },
     ],
   }),
@@ -1607,7 +1623,7 @@ const authoredPages = [
 ];
 
 const apiPages: DocsPageDefinition[] = apiManifest.map((entrypoint) => ({
-  route: `/docs/reference/api/${entrypoint.packageName.slice('@askrjs/'.length)}/${entrypoint.slug}`,
+  route: apiRoute(entrypoint),
   title: entrypoint.importName,
   description: `Published API exports for ${entrypoint.importName}.`,
   navGroup: 'Reference',
@@ -1647,7 +1663,8 @@ export const docsSections: readonly DocsSectionDefinition[] =
     const pages = docsCatalog.filter(
       (page) => page.navGroup === label && page.navSection !== 'Generated API'
     );
-    return { id: slug(label), label, landingRoute: route, pages };
+    const groups = [...new Set(pages.map((page) => page.navSection ?? label))];
+    return { id: slug(label), label, landingRoute: route, pages, groups };
   });
 
 export const docsByRoute = new Map(
@@ -1655,7 +1672,7 @@ export const docsByRoute = new Map(
 );
 
 export function normalizeDocsRoute(path: string): `/docs${string}` {
-  const normalized = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  const normalized = path.length > 1 ? path.replace(/\/+$/u, '') : path;
   return normalized as `/docs${string}`;
 }
 

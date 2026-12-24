@@ -12,9 +12,8 @@
     "build:client": "vp build --outDir .askr/client",
     "build:llms": "tsx ./scripts/generate-llm-docs.ts",
     "build:ssg": "askr ssg --config ./ssg.config.ts --output ./dist",
-    "analyze": "askr analyze --check",
     "docs:snapshot": "UPDATE_PACKAGE_SNAPSHOT=1 vp test run tests/package-snapshot-contract.test.ts",
-    "lint": "vp lint src tests scripts ssg.config.ts vite.config.ts playwright.config.ts",
+    "lint": "vp lint --deny-warnings",
     "fmt": "vp fmt .",
     "fmt:check": "vp fmt . --check",
     "test:unit": "vp test run --exclude tests/generated-output-contract.test.ts --exclude \"tests/browser/**\"",
@@ -26,34 +25,36 @@
     "preview": "vp preview --outDir dist"
   },
   "dependencies": {
-    "@askrjs/askr": "^0.5.1",
-    "@askrjs/charts": ">=0.5.0 <0.6.0",
-    "@askrjs/fetch": ">=0.5.0 <0.6.0",
-    "@askrjs/i18n": ">=0.5.0 <0.6.0",
-    "@askrjs/logos": ">=0.5.0 <0.6.0",
-    "@askrjs/lucide": "^0.5.1",
-    "@askrjs/monaco": ">=0.5.0 <0.6.0",
-    "@askrjs/otel": ">=0.5.0 <0.6.0",
-    "@askrjs/themes": "^0.5.1",
-    "@askrjs/ui": ">=0.5.0 <0.6.0",
+    "@askrjs/askr": "^0.9.0",
+    "@askrjs/charts": "^0.9.0",
+    "@askrjs/fetch": "^0.9.0",
+    "@askrjs/i18n": "^0.9.0",
+    "@askrjs/logos": "^0.9.0",
+    "@askrjs/lucide": "^0.9.0",
+    "@askrjs/monaco": "^0.9.0",
+    "@askrjs/otel": "^0.9.0",
+    "@askrjs/themes": "^0.9.0",
+    "@askrjs/ui": "^0.9.0",
     "@fontsource-variable/domine": "^5.3.0"
   },
   "devDependencies": {
-    "@askrjs/auth": "^0.5.1",
-    "@askrjs/cli": "^0.5.1",
-    "@askrjs/node": ">=0.5.0 <0.6.0",
-    "@askrjs/schema": ">=0.5.0 <0.6.0",
-    "@askrjs/server": ">=0.5.0 <0.6.0",
-    "@askrjs/testing": ">=0.5.0 <0.6.0",
-    "@askrjs/vite": ">=0.5.0 <0.6.0",
+    "@askrjs/auth": "^0.9.0",
+    "@askrjs/cli": "^0.9.0",
+    "@askrjs/lint": "^0.9.0",
+    "@askrjs/node": "^0.9.0",
+    "@askrjs/orm": "^0.9.0",
+    "@askrjs/schema": "^0.9.0",
+    "@askrjs/server": "^0.9.0",
+    "@askrjs/testing": "^0.9.0",
+    "@askrjs/vite": "^0.9.0",
     "@opentelemetry/api": "^1.10.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.10",
     "@typescript/native": "npm:typescript@^7.0.2",
     "monaco-editor": "^0.58.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite-plus": "^1.8.0"
+    "vite-plus": "^1.11.1"
   },
   "overrides": {
     "@npmcli/map-workspaces": {
@@ -64,7 +65,7 @@
     "monaco-editor": "$monaco-editor"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   },
   "packageManager": "npm@12.2.3"
 }

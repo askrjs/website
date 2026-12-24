@@ -1,4 +1,6 @@
 import { apiManifest } from './api-manifest';
+import { apiMembers, apiProse } from './api-prose';
+import { apiRoute } from './api-route';
 import { apiSymbolSets } from './api-snapshot';
 import { docsCatalog, docsSections } from './catalog';
 import { cliSnapshot } from './cli-snapshot';
@@ -12,16 +14,16 @@ const siteUrl = 'https://askrjs.com';
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
 }
 
 /** Escape HTML-like prose while preserving inline Markdown code spans. */
 export function markdownProse(value: string): string {
   let result = '';
   let offset = 0;
-  for (const match of value.matchAll(/(`+)([\s\S]*?)\1/g)) {
+  for (const match of value.matchAll(/(`+)([\s\S]*?)\1/gu)) {
     const index = match.index ?? 0;
     result += escapeHtml(value.slice(offset, index));
     result += match[0];
@@ -33,14 +35,14 @@ export function markdownProse(value: string): string {
 function codeFence(code: string, language: string): string {
   const longestFence = Math.max(
     0,
-    ...[...code.matchAll(/`+/g)].map((match) => match[0].length)
+    ...[...code.matchAll(/`+/gu)].map((match) => match[0].length)
   );
   const fence = '`'.repeat(Math.max(3, longestFence + 1));
   return `${fence}${language}\n${code}\n${fence}`;
 }
 
 function exampleLanguage(code: string): string {
-  return /^(?:npm|npx|cd|rg)\b/m.test(code) ? 'sh' : 'tsx';
+  return /^(?:npm|npx|cd|rg)\b/mu.test(code) ? 'sh' : 'tsx';
 }
 
 export function docsMarkdownPath(route: `/docs${string}`): string {
@@ -85,7 +87,7 @@ function componentPropsMarkdown(page: DocsPageDefinition): string[] {
       '',
       ...reference.members.map((member) => {
         const description = member.summary
-          ? ` — ${markdownProse(member.summary)}`
+          ? ` — ${markdownProse(apiProse(member.summary, reference.importName, siteUrl))}`
           : '';
         const defaultValue = member.tags?.default?.join(' ');
         const defaultText = defaultValue
@@ -99,9 +101,7 @@ function componentPropsMarkdown(page: DocsPageDefinition): string[] {
 
 function apiPageMarkdown(page: DocsPageDefinition): string {
   const entrypoint = apiManifest.find(
-    (candidate) =>
-      `/docs/reference/api/${candidate.packageName.slice('@askrjs/'.length)}/${candidate.slug}` ===
-      page.route
+    (candidate) => apiRoute(candidate) === page.route
   );
   if (!entrypoint) {
     throw new Error(`Missing API entrypoint for ${page.route}`);
@@ -115,16 +115,22 @@ function apiPageMarkdown(page: DocsPageDefinition): string {
     `This entrypoint publishes ${symbols.length} exports from the declarations shipped by ${entrypoint.packageName}.`,
   ];
   for (const symbol of symbols) {
-    lines.push('', `### \`${symbol.name}\``, '');
-    lines.push(codeFence(symbol.signature, 'ts'));
-    if (symbol.summary) lines.push('', symbol.summary);
-    if (symbol.remarks) lines.push('', symbol.remarks);
+    lines.push(
+      '',
+      `### \`${symbol.name}\``,
+      '',
+      codeFence(symbol.signature, 'ts')
+    );
+    if (symbol.summary)
+      lines.push('', apiProse(symbol.summary, entrypoint.importName, siteUrl));
+    if (symbol.remarks)
+      lines.push('', apiProse(symbol.remarks, entrypoint.importName, siteUrl));
     for (const example of symbol.tags?.example ?? [])
       lines.push('', codeFence(example, exampleLanguage(example)));
-    for (const member of symbol.members ?? [])
+    for (const member of apiMembers(symbol))
       lines.push(
         '',
-        `- \`${member.name}\`: ${member.summary || member.signature}`
+        `- \`${member.name}\`: ${apiProse(member.summary || member.signature, entrypoint.importName, siteUrl)}`
       );
   }
   lines.push(...pagination(page));
@@ -179,7 +185,7 @@ function specialPageContent(page: DocsPageDefinition): string[] {
       '',
       '## Published commands',
       '',
-      'These commands come from `@askrjs/cli`. Planned generators are not available commands.',
+      'Run `askr <command> --help` for the options available in your installed CLI.',
       '',
       ...cliSnapshot.commands.map((command) => `- \`askr ${command} --help\``),
     ];
@@ -234,7 +240,18 @@ export function renderDocsPageMarkdown(page: DocsPageDefinition): string {
   if (guide) {
     lines.push('', '## Example', '');
     if (guide.intro) lines.push(markdownProse(guide.intro), '');
-    lines.push(codeFence(guide.code, exampleLanguage(guide.code)));
+    if (guide.themed) {
+      for (const example of guide.themed) {
+        lines.push(
+          `### ${example.title}`,
+          '',
+          codeFence(example.code, 'tsx'),
+          ''
+        );
+      }
+    } else {
+      lines.push(codeFence(guide.code, exampleLanguage(guide.code)));
+    }
   }
 
   lines.push(...componentPropsMarkdown(page));
@@ -258,7 +275,7 @@ export function renderDocsPageMarkdown(page: DocsPageDefinition): string {
 }
 
 export function renderLlmsFull(): string {
-  const pages = docsCatalog.map(renderDocsPageMarkdown);
+  const pages = docsCatalog.map((page) => renderDocsPageMarkdown(page));
   const contents = docsCatalog.map(
     (page) =>
       `- [${markdownProse(page.title)}](${docsMarkdownUrl(page.route)}): ${markdownProse(page.description)}`

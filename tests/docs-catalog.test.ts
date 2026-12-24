@@ -96,43 +96,43 @@ describe('documentation catalog', () => {
       expect(
         code,
         `${page.route}: state setters must be destructured`
-      ).not.toMatch(/\b(?!headers\b)[A-Za-z_$][\w$]*\.set\s*\(/);
+      ).not.toMatch(/\b(?!headers\b)[A-Za-z_$][\w$]*\.set\s*\(/u);
       expect(
         code,
         `${page.route}: state must not be created at module scope`
-      ).not.toMatch(/^const\s+[^\n=]+?=\s*state\s*\(/m);
+      ).not.toMatch(/^const\s+[^\n=]+?=\s*state\s*\(/mu);
       expect(code, `${page.route}: routes use {name} parameters`).not.toMatch(
-        /['"]\/[^'"]*:[A-Za-z_$]/
+        /['"]\/[^'"]*:[A-Za-z_$]/u
       );
       expect(code, `${page.route}: schemas expose jsonSchema`).not.toMatch(
-        /\.openapi\b/
+        /\.openapi\b/u
       );
       expect(
         code,
         `${page.route}: query values use RouteQuery.get()`
-      ).not.toMatch(/route\.query\.(?!get\()/);
+      ).not.toMatch(/route\.query\.(?!get\()/u);
       expect(code, `${page.route}: Alert uses a published variant`).not.toMatch(
-        /<Alert\b[^>]*variant=["']destructive["']/
+        /<Alert\b[^>]*variant=["']destructive["']/u
       );
       expect(code, `${page.route}: Toggle uses onPress`).not.toContain(
         'onPressedChange'
       );
       expect(code, `${page.route}: Slider accepts a scalar value`).not.toMatch(
-        /<Slider\b[^>]*value=\{\[/
+        /<Slider\b[^>]*value=\{\[/u
       );
       expect(code, `${page.route}: JSX labels use htmlFor`).not.toMatch(
-        /<(?:label|FieldLabel)\b[^>]*\sfor=/
+        /<(?:label|FieldLabel)\b[^>]*\sfor=/u
       );
       expect(code, `${page.route}: multipart forms use FormData`).not.toMatch(
-        /\s(?:encType|enctype)=/
+        /\s(?:encType|enctype)=/u
       );
       expect(code, `${page.route}: Case owns the fallback branch`).not.toMatch(
-        /<Match\b[^>]*\svalue=|<Case\b[^>]*\swhen=/
+        /<Match\b[^>]*\svalue=|<Case\b[^>]*\swhen=/u
       );
       expect(
         code,
         `${page.route}: dynamic collections use keyed For`
-      ).not.toMatch(/\b(?:statuses|people|events|projects)\.map\(/);
+      ).not.toMatch(/\b(?:statuses|people|events|projects)\.map\(/u);
     }
   });
 
@@ -250,7 +250,7 @@ describe('documentation catalog', () => {
           ...(buildUsageGuide(page, routeExampleFor(page.route))
             ? [{ id: 'how-to-use', title: 'Example' }]
             : []),
-          ...(componentPropReferences(page).length
+          ...(componentPropReferences(page).length > 0
             ? [{ id: 'published-props', title: 'Published props' }]
             : []),
         ];
@@ -313,15 +313,20 @@ describe('documentation catalog', () => {
     expect(prose).not.toContain('CLI still reports success');
     expect(prose).not.toContain('upgrade never bypasses');
     expect(prose).toContain('--force/-f');
-    expect(cliSnapshot.commands).toEqual(
-      expect.arrayContaining([
-        'analyze',
-        'check',
-        'database',
-        'doctor',
-        'repair',
-      ])
+    expect(prose).toContain('vp lint');
+    expect(prose).toContain('npm run check');
+    expect(prose).not.toMatch(
+      /askr (?:analyze|check|doctor|repair|skills install|skills sync)\b/u
     );
+    expect(prose).not.toContain('--no-skills');
+    for (const template of cliSnapshot.templates) {
+      expect(
+        headingOverrides['/docs/tooling/create']?.['published-templates']
+      ).toContain(template);
+    }
+    for (const match of prose.matchAll(/`askr ([a-z]+)\b/gu)) {
+      expect(cliSnapshot.commands, match[0]).toContain(match[1]);
+    }
     expect(cliSnapshot.commands).not.toContain('verify-hydration');
     expect(prose).toContain('database');
     expect(prose).not.toContain('verify-hydration');
@@ -372,22 +377,22 @@ describe('documentation catalog', () => {
     expect(styles).toContain('block-size: min(20rem, calc(100dvh - 8rem));');
     expect(styles).toContain('.component-demo__surface');
     expect(styles).toMatch(
-      /\.page-navigation__link span\s*\{[^}]*overflow-wrap: anywhere;/s
+      /\.page-navigation__link span\s*\{[^}]*overflow-wrap: anywhere;/su
     );
     expect(styles).toMatch(
-      /\.docs-article h1\s*\{[^}]*overflow-wrap: anywhere;/s
+      /\.docs-article h1\s*\{[^}]*overflow-wrap: anywhere;/su
     );
     expect(styles).toMatch(
-      /\.api-symbol h3 a\s*\{[^}]*overflow-wrap: anywhere;/s
+      /\.api-symbol h3 a\s*\{[^}]*overflow-wrap: anywhere;/su
     );
     expect(styles).toMatch(
-      /\.component-demo__surface\s*\{[^}]*overflow-x: auto;/s
+      /\.component-demo__surface\s*\{[^}]*overflow-x: auto;/su
     );
     expect(styles).toMatch(
-      /\.sequence\[data-columns\]\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/s
+      /\.sequence\[data-columns\]\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/su
     );
     expect(styles).toMatch(
-      /\.flow-map__nodes\[data-count\]\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/s
+      /\.flow-map__nodes\[data-count\]\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/su
     );
     expect(styles).toContain('overflow-x: clip');
     expect(styles).not.toContain('.docs-mobile-header');
@@ -486,7 +491,7 @@ describe('generated API reference', () => {
       if (!guide) continue;
       const code = guide.code;
       for (const match of code.matchAll(
-        /import\s*\{([\s\S]*?)\}\s*from\s*['"](@askrjs\/[^'"]+)['"]/g
+        /import\s*\{([\s\S]*?)\}\s*from\s*['"](@askrjs\/[^'"]+)['"]/gu
       )) {
         const [, names, importName] = match;
         const published = exportsByImport.get(importName);
@@ -494,8 +499,8 @@ describe('generated API reference', () => {
         for (const rawName of names.split(',')) {
           const name = rawName
             .trim()
-            .replace(/^type\s+/, '')
-            .split(/\s+as\s+/)[0];
+            .replace(/^type\s+/u, '')
+            .split(/\s+as\s+/u)[0];
           if (name)
             expect(
               published?.has(name),

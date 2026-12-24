@@ -25,16 +25,16 @@ test('docs sections scope the sidebar and preserve deep-link context', async ({
   await sections
     .getByRole('link', { name: 'UI & Components', exact: true })
     .click();
-  await expect(page).toHaveURL(/\/docs\/components$/);
+  await expect(page).toHaveURL(/\/docs\/components$/u);
   await expect(
     sidebar.getByRole('link', { name: 'Installation', exact: true })
   ).toHaveCount(0);
   await sidebar
     .locator('summary')
-    .filter({ hasText: /^Overlays$/ })
+    .filter({ hasText: /^Overlays$/u })
     .click();
   await sidebar.getByRole('link', { name: 'Dialog', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/components\/dialog$/);
+  await expect(page).toHaveURL(/\/docs\/components\/dialog$/u);
   await page.reload();
   await expect(
     sections.getByRole('link', { name: 'UI & Components', exact: true })
@@ -114,10 +114,10 @@ test('mobile docs use the current section in the navigation sheet', async ({
     dialog.getByRole('link', { name: 'Core Concepts', exact: true })
   ).toHaveCount(0);
   await dialog.getByRole('link', { name: 'Installation', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/getting-started\/installation$/);
+  await expect(page).toHaveURL(/\/docs\/getting-started\/installation$/u);
   await expect(dialog).not.toBeVisible();
   await sections.getByRole('link', { name: 'Reference', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/reference$/);
+  await expect(page).toHaveURL(/\/docs\/reference$/u);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth
@@ -151,4 +151,50 @@ test('docs prose renders inline code and the props outline reaches its section',
     .locator('.docs-section-nav')
     .evaluate((element) => element.getBoundingClientRect().bottom);
   expect(top).toBeGreaterThanOrEqual(navBottom);
+});
+
+test('themed previews keep their interactions and source together', async ({
+  page,
+}) => {
+  await page.goto('/docs/components');
+  const card = page.locator('[data-component-demo="project-card"]');
+  const progress = card.getByRole('progressbar', { name: 'Tasks completed' });
+  await expect(progress).toHaveAttribute('aria-valuenow', '7');
+  await expect(
+    progress.locator('[data-slot="progress-indicator"]')
+  ).toBeVisible();
+  await card.getByRole('button', { name: 'Approve final photos' }).click();
+  await expect(progress).toHaveAttribute('aria-valuenow', '8');
+  await card.getByText('View code').click();
+  await expect(card.locator('pre code')).toContainText('<ProgressIndicator />');
+
+  const orders = page.locator('[data-component-demo="order-filter"]');
+  await orders.getByLabel('Filter orders by status').click();
+  await page.getByRole('option', { name: 'Shipped' }).click();
+  await expect(orders.getByText('1 order', { exact: true })).toBeVisible();
+  await expect(
+    orders.getByText('#1043 · Canvas tote', { exact: true })
+  ).toBeVisible();
+  await expect(
+    orders.getByText('#1042 · Linen shirt', { exact: true })
+  ).toHaveCount(0);
+});
+
+test('API descriptions link to documented symbols and show interface fields', async ({
+  page,
+}) => {
+  await page.goto('/docs/reference/api/askr/router');
+  const decision = page.locator('#access-decision');
+  await decision.getByRole('link', { name: 'RoutePolicy' }).click();
+  await expect(page).toHaveURL(/#route-policy$/u);
+  await expect(page.locator('#route-policy')).toBeInViewport();
+  await expect(page.locator('#access-deny-decision pre')).toContainText(
+    "kind: 'deny'"
+  );
+  await expect(page.locator('#access-deny-decision pre')).toContainText(
+    'status: AccessDenyStatus'
+  );
+  await expect(page.locator('#create-route-registry h3')).not.toContainText(
+    'type'
+  );
 });

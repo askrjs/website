@@ -72,7 +72,7 @@ boundaries merely because a larger application might.
 
 ## Verify the application
 
-Run the repository-owned format, lint, type, analysis, test, and production
+Run the repository-owned format, lint, type, test, and production
 build gates appropriate to the change. Then inspect the actual output:
 
 - exercise valid, empty, loading, failure, cancellation, retry, and access

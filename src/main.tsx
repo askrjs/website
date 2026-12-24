@@ -2,7 +2,7 @@ import { createSPA, hydrateSPA } from '@askrjs/askr/boot';
 import './styles.css';
 
 async function main() {
-  const root = document.getElementById('app');
+  const root = document.querySelector<HTMLElement>('#app');
 
   if (!root) {
     throw new Error('Missing #app root element.');
@@ -18,4 +18,4 @@ async function main() {
   await createSPA({ root, registry });
 }
 
-void main();
+await main();

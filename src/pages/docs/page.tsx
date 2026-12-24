@@ -3,12 +3,14 @@ import { ArrowLeftIcon, ArrowRightIcon, CopyIcon } from '@askrjs/lucide';
 import { docsByRoute, docsSections, resolveDocsRoute } from './catalog';
 import { cliSnapshot } from './cli-snapshot';
 import { InlineProse } from './prose';
-import { componentDemoFor } from './component-demos';
+import { apiProse } from './api-prose';
+import { componentDemoFor, themedPreviews } from './component-demos';
 import { componentPropReferences } from './component-props';
 import { resolveHeadingBodies } from './heading-bodies';
 import { upgradeGuidance } from './release-notes';
 import type { DocsHeadingDefinition, DocsPageDefinition } from './types';
 import { buildUsageGuide, routeExampleFor } from './usage-guide';
+import { SampleCode } from '../sample-code';
 
 function CodeBlock({ code }: { code: string }) {
   return (
@@ -29,7 +31,7 @@ function CodeBlock({ code }: { code: string }) {
         <span>Copy</span>
       </button>
       <pre>
-        <code>{code}</code>
+        <SampleCode code={code} />
       </pre>
     </div>
   );
@@ -77,9 +79,8 @@ function CliReferenceSection() {
         <a href="#published-commands">Published commands</a>
       </h2>
       <p>
-        These commands come from <code>@askrjs/cli</code>. Planned generators
-        such as <code>route</code>, <code>crud</code>, <code>table</code>, and{' '}
-        <code>form</code> are not available commands.
+        Run <code>askr &lt;command&gt; --help</code> for the options available
+        in your installed CLI.
       </p>
       <div class="api-table-wrap">
         <table class="api-table">
@@ -120,7 +121,32 @@ function UsageGuide({ page }: { page: DocsPageDefinition }) {
           <InlineProse text={guide.intro} />
         </p>
       )}
-      <CodeBlock code={guide.code} />
+      {guide.themed ? (
+        guide.themed.map((example) => {
+          const Preview = themedPreviews[example.name];
+          return (
+            <div
+              class="component-demo"
+              data-component-demo={example.name}
+              key={example.name}
+            >
+              <h3>{example.title}</h3>
+              <div class="component-demo__surface">
+                <Preview />
+              </div>
+              <details class="component-demo__source">
+                <summary>View code</summary>
+                <CodeBlock code={example.code} />
+              </details>
+            </div>
+          );
+        })
+      ) : (
+        <>
+          <CodeBlock code={guide.code} />
+          <ComponentDemo page={page} />
+        </>
+      )}
     </section>
   );
 }
@@ -180,7 +206,14 @@ function ComponentPropsReference({ page }: { page: DocsPageDefinition }) {
                     <td>
                       <code>{member.tags?.default?.join(' ') || '—'}</code>
                     </td>
-                    <td>{member.summary || '—'}</td>
+                    <td>
+                      <InlineProse
+                        text={apiProse(
+                          member.summary || '—',
+                          reference.importName
+                        )}
+                      />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -301,7 +334,6 @@ export default function DocsPage() {
         </aside>
       )}
       <UsageGuide page={page} />
-      <ComponentDemo page={page} />
       <ComponentPropsReference page={page} />
       <HeadingContentList headings={resolveHeadingBodies(page)} page={page} />
       {page.route === '/docs' && <DocsLandingDetails />}

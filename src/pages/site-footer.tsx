@@ -72,19 +72,16 @@ export function SiteFooter() {
             </FooterTitle>
             <FooterLinks aria-label="External links">
               <FooterLink href="https://github.com/askrjs/askr">
-                askr
+                Askr
               </FooterLink>
-              <FooterLink href="https://github.com/askrjs/askr-server">
-                askr-server
+              <FooterLink href="https://github.com/askrjs/askr/tree/main/packages">
+                Packages
               </FooterLink>
-              <FooterLink href="https://github.com/askrjs/askr-ui">
-                askr-ui
+              <FooterLink href="https://github.com/askrjs/askr/tree/main/examples">
+                Examples
               </FooterLink>
-              <FooterLink href="https://github.com/askrjs/askr-themes">
-                askr-themes
-              </FooterLink>
-              <FooterLink href="https://github.com/askrjs/askr-cli">
-                askr-cli
+              <FooterLink href="https://github.com/askrjs/website">
+                Website
               </FooterLink>
             </FooterLinks>
           </FooterSection>

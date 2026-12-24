@@ -55,5 +55,5 @@ Check light and dark modes at 320, 390, 768, 1024, and desktop widths. Verify
 contrast, focus visibility, forced colors, reduced motion, text wrapping,
 overflow, control sizing, elevated surfaces, and realistic long content.
 Inspect server-rendered HTML and styles before hydration when SSR or SSG is in
-scope. Run the owning repository's formatting, type, analysis, build, and
+scope. Run the owning repository's formatting, lint, type, build, and
 browser gates appropriate to the change.

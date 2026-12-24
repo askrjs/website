@@ -49,6 +49,8 @@ test.describe('documentation command-palette search', () => {
     );
 
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(new RegExp(`${destination.route}(#.*)?$`));
+    await expect(page).toHaveURL(
+      new RegExp(`${destination.route}(#.*)?$`, 'u')
+    );
   });
 });
