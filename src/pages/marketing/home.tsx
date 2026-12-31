@@ -78,11 +78,7 @@ export function HomePage() {
                 Askr is a TypeScript framework with built-in routing,
                 components, data loading, and a server.
               </p>
-              <p>
-                Say you’re building a little shop. The product page, the “Add to
-                cart” button, and the server code that saves the cart all live
-                in the same project.
-              </p>
+              <p>We packed all the goodies into one framework.</p>
               <div class="landing-install">
                 <code>{installCommand}</code>
                 <CopyButton
