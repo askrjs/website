@@ -230,11 +230,6 @@ canvas {
   grid-column: 2;
 }
 
-.site-docs-link {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
 .site-header [data-slot='nav-group-body'] {
   min-width: 0;
   flex-wrap: nowrap;
@@ -2106,9 +2101,9 @@ html[data-theme='dark'] .sample-name {
 }
 
 .landing-hero__inner {
-  --section-gap: calc(clamp(3.25rem, 6vw, 5rem) + 4px);
+  --section-gap: clamp(6.5rem, 9vw, 8.25rem);
   position: relative;
-  padding-block: var(--section-gap) calc(var(--section-gap) + 2rem);
+  padding-block: var(--section-gap);
 }
 
 .landing-hero__inner::before,
@@ -2130,7 +2125,7 @@ html[data-theme='dark'] .sample-name {
 
 .landing-hero__inner::after {
   right: 0;
-  bottom: calc(var(--section-gap) / 2 + 1rem);
+  bottom: calc(var(--section-gap) / 2);
   transform: translateY(50%) scaleX(-1);
 }
 
@@ -2369,13 +2364,15 @@ html[data-theme='dark'] .sample-name {
 .landing-source pre {
   margin: 0.75rem 0 0;
   padding: 0;
-  overflow-x: auto;
+  overflow: visible;
   background: transparent;
   font: clamp(0.8rem, 1.15vw, 0.875rem)/1.65 var(--ak-font-family-mono);
 }
 
-.landing-source pre code {
-  white-space: pre;
+.landing-source .sample-string {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
 }
 
 .landing-paths__grid {
@@ -2401,14 +2398,6 @@ html[data-theme='dark'] .sample-name {
 }
 
 @media (max-width: 36rem) {
-  .landing-source pre code {
-    white-space: pre-wrap;
-  }
-
-  .landing-source .sample-string {
-    white-space: nowrap;
-  }
-
   .landing-source pre,
   .landing-install {
     font-size: 0.78rem;
