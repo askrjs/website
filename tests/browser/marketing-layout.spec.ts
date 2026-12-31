@@ -87,16 +87,15 @@ test.describe('marketing page layout', () => {
           );
           await expectVerticalChildren(footerContainer);
 
-          const footerColumns = await requiredLocator(
-            page,
-            '.marketing-footer__columns'
+          const footerRow = await requiredLocator(page, '.site-footer__row');
+          await expect(footerRow).toHaveCSS(
+            'flex-direction',
+            viewport.name === 'mobile' ? 'column-reverse' : 'row'
           );
-          const footerColumnCount = await gridColumnCount(footerColumns);
-          expect(footerColumnCount).toBe(viewport.name === 'mobile' ? 1 : 3);
 
           if (route === '/') {
             await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-              'TypeScript apps.Explicit by design.'
+              'This framework is the cat’s pajamas.'
             );
             const bodyColumnCount = await gridColumnCount(
               await requiredLocator(page, '.landing-hero__inner')
@@ -105,9 +104,9 @@ test.describe('marketing page layout', () => {
             const pathsColumnCount = await gridColumnCount(
               await requiredLocator(page, '.landing-paths__grid')
             );
-            expect(pathsColumnCount).toBe(viewport.name === 'mobile' ? 1 : 4);
+            expect(pathsColumnCount).toBe(viewport.name === 'mobile' ? 1 : 3);
             const links = page.locator('.landing-paths__grid a');
-            await expect(links).toHaveCount(4);
+            await expect(links).toHaveCount(3);
             for (const link of await links.all()) {
               expect(await link.getAttribute('href')).toMatch(/^\/docs/u);
             }
