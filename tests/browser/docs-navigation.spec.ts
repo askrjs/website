@@ -68,7 +68,7 @@ test('marketing and docs share the header and outer content width', async ({
       padding: getComputedStyle(element).paddingInline,
     }));
   const marketing = await page
-    .locator('.hero__content')
+    .locator('.landing-hero > [data-slot="container"]')
     .evaluate((element) => ({
       left: element.getBoundingClientRect().left,
       width: element.getBoundingClientRect().width,
