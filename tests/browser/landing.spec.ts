@@ -1,20 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { legacyRedirects } from '../../src/pages/marketing/redirects';
 
-test('Askr wakes up and the install command fits on narrow phones', async ({
-  page,
-}) => {
+test('Askr wakes up on narrow phones', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Hello, Cat!' }).click();
   await expect(page.getByRole('button', { name: 'Sleepytime' })).toBeVisible();
-  const command = page.locator('.landing-install code');
-  await expect(command).toHaveText(
-    'npx @askrjs/cli@latest create startkit my-app'
-  );
-  expect(await command.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
-    true
-  );
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(320);
@@ -26,7 +17,7 @@ test('Askr wakes up and the install command fits on narrow phones', async ({
 test('the landing page leads straight into docs', async ({ page }) => {
   await page.goto('/');
   await page
-    .getByRole('link', { name: 'Get started', exact: true })
+    .getByRole('link', { name: 'Fun starts here', exact: true })
     .first()
     .click();
   await expect(page).toHaveURL(/\/docs\/getting-started$/u);

@@ -18,7 +18,7 @@ Use the documentation links below as the primary source for Askr APIs and usage.
 - [Askr queries and mutations skill](https://askrjs.com/skills/queries-and-mutations/SKILL.md): Query identity, consistency, reconciliation, mutations, invalidation, server prefetch, dehydration, and hydration.
 - [Askr i18n skill](https://askrjs.com/skills/i18n/SKILL.md): Typed locale catalogs, application-owned locale resolution, direction, formatting, and SSR hydration.
 - [Askr charts skill](https://askrjs.com/skills/charts/SKILL.md): Typed plotting, marks and transforms, interaction, accessibility, live data, styling, and export.
-- [Documentation](https://askrjs.com/docs/index.md): Documentation overview and navigation for the Askr platform.
+- [Documentation](https://askrjs.com/docs/getting-started/overview/index.md): Documentation overview and navigation for the Askr platform.
 - [Getting started](https://askrjs.com/docs/getting-started/index.md): Install Askr, choose a starter, and build a first route.
 - [Core concepts](https://askrjs.com/docs/core-concepts/index.md): Components, state, scopes, lifecycle work, and deterministic rendering.
 - [Guides](https://askrjs.com/docs/guides/index.md): Task-oriented guides for building and shipping Askr applications.

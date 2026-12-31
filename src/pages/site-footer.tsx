@@ -3,7 +3,7 @@ import { Container, Footer } from '@askrjs/themes/components';
 
 const links = [
   { href: '/', label: 'Home' },
-  { href: '/docs', label: 'Docs' },
+  { href: '/docs/getting-started/overview', label: 'Docs' },
   { href: '/docs/guides/contributing', label: 'Contribute' },
 ] as const;
 

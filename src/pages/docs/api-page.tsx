@@ -86,7 +86,7 @@ export default function ApiPage() {
   return (
     <article class="docs-article docs-api-page" data-docs-route={route}>
       <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/docs">Docs</Link>
+        <Link href="/docs/getting-started/overview">Docs</Link>
         <span>/</span>
         <Link href="/docs/reference">Reference</Link>
         <span>/</span>

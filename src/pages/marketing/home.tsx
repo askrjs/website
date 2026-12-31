@@ -5,7 +5,6 @@ import { exampleSource } from '../example-source';
 import { WakeAskr } from '../examples/wake-askr';
 import { SampleCode } from '../sample-code';
 
-const installCommand = 'npx @askrjs/cli@latest create startkit my-app';
 const wakeSource = exampleSource('./examples/wake-askr.tsx').replace(
   '  // prettier-ignore\n',
   ''
@@ -70,28 +69,17 @@ export function HomePage() {
             <div class="landing-start">
               <h2>Building apps should be fun</h2>
               <Button asChild>
-                <Link href="/docs/getting-started">Get started</Link>
+                <Link href="/docs/getting-started">Fun starts here</Link>
               </Button>
             </div>
             <div class="landing-intro">
-              <p>
-                Askr is a TypeScript framework with built-in routing,
-                components, data loading, and a server.
-              </p>
-              <p>
-                Say you’re building a little shop. The product page, the “Add to
-                cart” button, and the server code that saves the cart all live
-                in the same project.
-              </p>
-              <div class="landing-install">
-                <code>{installCommand}</code>
-                <CopyButton
-                  text={installCommand}
-                  label="Copy install command"
-                  title="Copy install command"
-                  size="icon-sm"
-                />
-              </div>
+              <p>We packed all the goodies into one TypeScript framework.</p>
+              <ul>
+                <li>Headless components and ready-to-use themes</li>
+                <li>Typed routes and nested layouts</li>
+                <li>Data loaders for each route</li>
+                <li>A built-in server for forms and APIs</li>
+              </ul>
             </div>
           </div>
           <nav class="landing-paths__grid" aria-label="Documentation">

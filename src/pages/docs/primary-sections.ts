@@ -1,5 +1,4 @@
 export const docsPrimarySections = [
-  { label: 'Overview', route: '/docs' },
   { label: 'Getting Started', route: '/docs/getting-started' },
   { label: 'Fundamentals', route: '/docs/core-concepts' },
   { label: 'Routing & Data', route: '/docs/routing' },

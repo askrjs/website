@@ -299,7 +299,7 @@ export default function DocsPage() {
   return (
     <article class="docs-article" data-docs-route={page.route}>
       <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/docs">Docs</Link>
+        <Link href="/docs/getting-started/overview">Docs</Link>
         <span aria-hidden="true">/</span>
         {group && page.route !== group.landingRoute && (
           <>
@@ -336,7 +336,9 @@ export default function DocsPage() {
       <UsageGuide page={page} />
       <ComponentPropsReference page={page} />
       <HeadingContentList headings={resolveHeadingBodies(page)} page={page} />
-      {page.route === '/docs' && <DocsLandingDetails />}
+      {page.route === '/docs/getting-started/overview' && (
+        <DocsLandingDetails />
+      )}
       {page.route === '/docs/tooling/cli-overview' && <CliReferenceSection />}
       <aside class="docs-callout" data-tone="authority">
         <strong>Published packages are authoritative</strong>

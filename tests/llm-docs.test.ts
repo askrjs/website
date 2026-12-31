@@ -19,7 +19,10 @@ import {
 describe('LLM documentation artifacts', () => {
   it('should render a clean Markdown counterpart for every docs route', () => {
     const artifacts = llmDocsArtifacts();
-    expect(artifacts.size).toBe(docsCatalog.length + 1);
+    expect(artifacts.size).toBe(docsCatalog.length + 2);
+    expect(artifacts.get('docs/index.md')).toBe(
+      artifacts.get('docs/getting-started/overview/index.md')
+    );
     expect(
       new Set(docsCatalog.map((page) => docsMarkdownPath(page.route))).size
     ).toBe(docsCatalog.length);

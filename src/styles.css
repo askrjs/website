@@ -2162,13 +2162,32 @@ html[data-theme='dark'] .sample-name {
 }
 
 .landing-intro p {
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: 1.075rem;
   line-height: 1.65;
   text-wrap: pretty;
 }
 
+.landing-intro ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding-inline-start: 1.15rem;
+  list-style: disc;
+  line-height: 1.5;
+  color: var(--docs-color-text-secondary);
+}
+
+.landing-intro li {
+  padding-inline-start: 0.25rem;
+}
+
+.landing-intro li::marker {
+  font-size: 0.8em;
+}
+
 .landing-start {
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2208,7 +2227,6 @@ html[data-theme='dark'] .sample-name {
   text-underline-offset: 0.2em;
 }
 
-.landing-install,
 .landing-file {
   display: flex;
   align-items: center;
@@ -2216,13 +2234,6 @@ html[data-theme='dark'] .sample-name {
   gap: 0.5rem;
   font-family: var(--ak-font-family-mono);
   font-size: 0.85rem;
-}
-
-.landing-install {
-  margin-top: 1.5rem;
-  padding: 0.4rem 0.5rem 0.4rem 0.9rem;
-  background: var(--ak-color-surface-muted);
-  border-radius: 0.3rem;
 }
 
 .landing-page code {
@@ -2398,8 +2409,7 @@ html[data-theme='dark'] .sample-name {
 }
 
 @media (max-width: 36rem) {
-  .landing-source pre,
-  .landing-install {
+  .landing-source pre {
     font-size: 0.78rem;
   }
 
