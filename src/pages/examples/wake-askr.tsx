@@ -6,10 +6,16 @@ export function WakeAskr() {
   const [awake, setAwake] = state(false);
   const toggle = () => setAwake(!awake());
 
+  // prettier-ignore
+  const label = () =>
+    awake()
+      ? 'Sleepytime'
+      : 'Hello, Cat!';
+
   return (
     <>
       <AskrCat awake={awake()} />
-      <Button onPress={toggle}>{awake() ? 'Sleepytime' : 'Hello, Cat!'}</Button>
+      <Button onPress={toggle}>{label()}</Button>
     </>
   );
 }

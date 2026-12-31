@@ -6,7 +6,10 @@ import { WakeAskr } from '../examples/wake-askr';
 import { SampleCode } from '../sample-code';
 
 const installCommand = 'npx @askrjs/cli@latest create startkit my-app';
-const wakeSource = exampleSource('./examples/wake-askr.tsx');
+const wakeSource = exampleSource('./examples/wake-askr.tsx').replace(
+  '  // prettier-ignore\n',
+  ''
+);
 
 const paths = [
   {
