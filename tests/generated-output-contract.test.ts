@@ -37,7 +37,13 @@ describe('generated output', () => {
     })
       .map(String)
       .filter((file) => file.endsWith('index.md'));
-    expect(markdownFiles).toHaveLength(docsCatalog.length);
+    expect(markdownFiles).toHaveLength(docsCatalog.length + 1);
+    expect(readFileSync(resolve(dist, 'docs/index.md'), 'utf8')).toBe(
+      readFileSync(
+        resolve(dist, 'docs/getting-started/overview/index.md'),
+        'utf8'
+      )
+    );
 
     for (const match of llms.matchAll(
       /\]\(https:\/\/askrjs\.com\/([^)]+)\)/gu

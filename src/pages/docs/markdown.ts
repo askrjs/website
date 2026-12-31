@@ -156,17 +156,15 @@ function sectionLinks(page: DocsPageDefinition): string[] {
 }
 
 function specialPageContent(page: DocsPageDefinition): string[] {
-  if (page.route === '/docs') {
+  if (page.route === '/docs/getting-started/overview') {
     return [
       '',
       '## Documentation sections',
       '',
-      ...docsSections
-        .filter((section) => section.landingRoute !== '/docs')
-        .map(
-          (section) =>
-            `- [${markdownProse(section.label)}](${docsMarkdownUrl(section.landingRoute)})`
-        ),
+      ...docsSections.map(
+        (section) =>
+          `- [${markdownProse(section.label)}](${docsMarkdownUrl(section.landingRoute)})`
+      ),
       '',
       '## Upgrade guidance',
       '',
@@ -303,11 +301,15 @@ export function renderLlmsFull(): string {
 }
 
 export function llmDocsArtifacts(): ReadonlyMap<string, string> {
-  return new Map([
+  const artifacts = new Map<string, string>([
     ['llms-full.txt', renderLlmsFull()],
     ...docsCatalog.map(
       (page) =>
         [docsMarkdownPath(page.route), renderDocsPageMarkdown(page)] as const
     ),
   ]);
+  // Preserve the original Markdown URL without duplicating the page in search.
+  const overview = artifacts.get('docs/getting-started/overview/index.md');
+  if (overview) artifacts.set('docs/index.md', overview);
+  return artifacts;
 }

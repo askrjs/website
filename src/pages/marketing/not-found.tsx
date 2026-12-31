@@ -17,7 +17,7 @@ export function NotFoundPage() {
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/docs">Read the documentation</Link>
+            <Link href="/docs/getting-started">Read the documentation</Link>
           </Button>
         </div>
       </Container>

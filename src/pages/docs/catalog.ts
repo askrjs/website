@@ -190,9 +190,13 @@ const gettingStarted = sectionPages(
     },
     {
       title: 'Overview',
+      keywords: ['documentation', 'Askr', 'TypeScript'],
       headings: [
+        'Choose a path',
         'What Askr owns',
         'What your application owns',
+        'Application modes',
+        'Published package set',
         'Published package baseline',
       ],
     },
@@ -1550,25 +1554,7 @@ const reference = sectionPages('Reference', 'Reference', 'reference', [
   },
 ]);
 
-const overview: DocsPageDefinition = {
-  route: '/docs',
-  title: 'Askr Documentation',
-  description:
-    'Build browser, server, static, and full-stack TypeScript applications with the current published Askr packages.',
-  navGroup: 'Overview',
-  status: 'stable',
-  packages: [packageReference('askr')],
-  headings: [
-    heading('Overview', 'Askr Documentation', 'Choose a path', '/docs'),
-    heading('Overview', 'Askr Documentation', 'Published package set', '/docs'),
-    heading('Overview', 'Askr Documentation', 'Application modes', '/docs'),
-  ],
-  keywords: ['documentation', 'Askr', 'TypeScript'],
-  loader: pageLoader,
-};
-
 const authoredPages = [
-  overview,
   ...gettingStarted,
   ...fundamentals,
   ...routing,
@@ -1716,7 +1702,7 @@ export function docsTableOfContents(
       : []),
     ...page.headings,
   ];
-  if (page.route === '/docs') {
+  if (page.route === '/docs/getting-started/overview') {
     headings.push({ id: 'upgrade-guidance', title: 'Upgrade guidance' });
   }
   if (page.route === '/docs/tooling/cli-overview') {

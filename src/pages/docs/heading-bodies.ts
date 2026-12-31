@@ -8,14 +8,6 @@ import type { DocsHeadingDefinition, DocsPageDefinition } from './types';
 export const headingOverrides: Readonly<
   Record<string, Readonly<Record<string, string>>>
 > = {
-  '/docs': {
-    'application-modes':
-      'Use a single-page application for browser-rendered interfaces, server rendering for request-time HTML, or static generation for pages you can build ahead of time. Each mode has its own startup and build configuration. Start with [application modes](/docs/getting-started/application-modes) to choose a template for your project.',
-    'choose-a-path':
-      'New to Askr? Follow [Getting Started](/docs/getting-started) to create an application, then read [Core Concepts](/docs/core-concepts) to learn how components, state, and lifecycle work fit together. For an existing project, use the section navigation or search to find a guide, component, or API.',
-    'published-package-set':
-      'The core package, `@askrjs/askr`, provides components, state, routing, and rendering. Add `@askrjs/ui` for headless controls, `@askrjs/themes` for styled components, and `@askrjs/server` for HTTP applications. Install the packages your application uses. The [API reference](/docs/reference/api) lists their published entrypoints and signatures.',
-  },
   '/docs/authentication': {
     'browser-and-api-clients':
       "Because AuthOptions can hold both a sessionCookie-based session lookup and a jwt or jwtCookie validator at the same time, one createAuth() call can serve cookie-carrying browsers and bearer-token API clients without standing up two separate resolvers. @askrjs/server exposes the resolved value as ctx.auth on every request, so route code written against ctx.auth.principal doesn't need to know which path produced it. That's also what lets the same requirePermission()/requireUser() checks apply uniformly to both kinds of caller.",
@@ -1488,6 +1480,12 @@ export const headingOverrides: Readonly<
       'Run `npm run dev` and open the local URL. In the minimal starter, click the counter and check that the value increases. Run `npm run check` from a second terminal to lint, typecheck, test, and build the project.',
   },
   '/docs/getting-started/overview': {
+    'application-modes':
+      'Use a single-page application for browser-rendered interfaces, server rendering for request-time HTML, or static generation for pages you can build ahead of time. Each mode has its own startup and build configuration. Start with [application modes](/docs/getting-started/application-modes) to choose a template for your project.',
+    'choose-a-path':
+      'New to Askr? Follow [Getting Started](/docs/getting-started) to create an application, then read [Core Concepts](/docs/core-concepts) to learn how components, state, and lifecycle work fit together. For an existing project, use the section navigation or search to find a guide, component, or API.',
+    'published-package-set':
+      'The core package, `@askrjs/askr`, provides components, state, routing, and rendering. Add `@askrjs/ui` for headless controls, `@askrjs/themes` for styled components, and `@askrjs/server` for HTTP applications. Install the packages your application uses. The [API reference](/docs/reference/api) lists their published entrypoints and signatures.',
     'published-package-baseline':
       "The framework itself is `@askrjs/askr`, with subpath exports for `/boot`, `/router`, `/resources`, `/data`, `/ssr`, `/ssg`, `/components`, and others — each maps to its own declaration entrypoint, so import from the subpath that owns the feature you're using rather than the root barrel. Scaffolding and static builds come from `@askrjs/cli`; the component and theme packages (`@askrjs/ui`, `@askrjs/themes`) ship from the same [Askr monorepo](https://github.com/askrjs/askr).",
     'what-askr-owns':

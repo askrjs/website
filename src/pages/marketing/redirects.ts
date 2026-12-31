@@ -1,6 +1,7 @@
-/** Compatibility URLs for the retired marketing pages. */
+/** Compatibility URLs for retired pages. */
 export const legacyRedirects = {
-  '/platform': '/docs',
+  '/docs': '/docs/getting-started/overview',
+  '/platform': '/docs/getting-started/overview',
   '/application-model': '/docs/core-concepts',
   '/rendering': '/docs/rendering',
   '/full-stack': '/docs/server',

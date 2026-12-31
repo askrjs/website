@@ -7,7 +7,7 @@ const cli = '@askrjs/cli@latest';
 // Hand-written examples for routes where the generic topic example is not
 // specific enough. Read by both the page renderer and the table of contents.
 const routeExamples: Readonly<Record<string, string>> = {
-  '/docs': cartExample,
+  '/docs/getting-started/overview': cartExample,
   '/docs/reference': `// Every public API is reached through a published entrypoint.
 // Reaching into dist/ or src/ is not supported and will break on upgrade.
 import { derive, state } from '@askrjs/askr';
