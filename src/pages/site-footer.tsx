@@ -1,94 +1,27 @@
-import {
-  Container,
-  Footer,
-  FooterContent,
-  FooterLink,
-  FooterLinks,
-  FooterSection,
-  FooterTitle,
-  Text,
-} from '@askrjs/themes/components';
 import { Link } from '@askrjs/askr/router';
-import { BookOpenIcon, CompassIcon } from '@askrjs/lucide';
-import { docsPrimarySections } from './docs/primary-sections';
-import { GitHubMark } from './site-header';
+import { Container, Footer } from '@askrjs/themes/components';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/docs/guides/contributing', label: 'Contribute' },
+] as const;
 
 export function SiteFooter() {
   return (
     <Footer class="site-footer">
-      <Container direction="column" size="xl" paddingY="xl">
-        <FooterContent class="marketing-footer__columns">
-          <FooterSection>
-            <FooterTitle>
-              <span class="marketing-footer__title-label">
-                <CompassIcon size={18} aria-hidden="true" />
-                Explore
-              </span>
-            </FooterTitle>
-            <FooterLinks aria-label="Site links">
-              <Link class="footer-link" data-slot="footer-link" href="/">
-                Home
+      <Container direction="column" size="xl">
+        <div class="site-footer__row">
+          <span>© 2026 Askr contributors</span>
+          <nav aria-label="Footer">
+            {links.map(({ href, label }) => (
+              <Link key={href} href={href}>
+                {label}
               </Link>
-              <Link
-                class="footer-link"
-                data-slot="footer-link"
-                href="/docs/guides/contributing"
-              >
-                Contribute
-              </Link>
-            </FooterLinks>
-          </FooterSection>
-
-          <FooterSection>
-            <FooterTitle>
-              <Link class="marketing-footer__title-link" href="/docs">
-                <BookOpenIcon size={18} aria-hidden="true" />
-                Documentation
-              </Link>
-            </FooterTitle>
-            <FooterLinks aria-label="Documentation links">
-              {docsPrimarySections.map((section) => (
-                <Link
-                  key={section.route}
-                  class="footer-link"
-                  data-slot="footer-link"
-                  href={section.route}
-                >
-                  {section.label}
-                </Link>
-              ))}
-            </FooterLinks>
-          </FooterSection>
-
-          <FooterSection>
-            <FooterTitle>
-              <a
-                class="marketing-footer__title-link"
-                href="https://github.com/askrjs"
-              >
-                <GitHubMark />
-                GitHub
-              </a>
-            </FooterTitle>
-            <FooterLinks aria-label="External links">
-              <FooterLink href="https://github.com/askrjs/askr">
-                Askr
-              </FooterLink>
-              <FooterLink href="https://github.com/askrjs/askr/tree/main/packages">
-                Packages
-              </FooterLink>
-              <FooterLink href="https://github.com/askrjs/askr/tree/main/examples">
-                Examples
-              </FooterLink>
-              <FooterLink href="https://github.com/askrjs/website">
-                Website
-              </FooterLink>
-            </FooterLinks>
-          </FooterSection>
-        </FooterContent>
-        <Text class="marketing-footer__copyright" size="sm" tone="muted">
-          © 2026 Askr contributors.
-        </Text>
+            ))}
+            <a href="https://github.com/askrjs/askr">GitHub</a>
+          </nav>
+        </div>
       </Container>
     </Footer>
   );

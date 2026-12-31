@@ -1,15 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { legacyRedirects } from '../../src/pages/marketing/redirects';
 
-test('the cart example works and the install command fits on narrow phones', async ({
+test('Askr wakes up and the install command fits on narrow phones', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Add to cart (0)' }).click();
-  await expect(
-    page.getByRole('button', { name: 'Add to cart (1)' })
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Hello, Cat!' }).click();
+  await expect(page.getByRole('button', { name: 'Sleepytime' })).toBeVisible();
   const command = page.locator('.landing-install code');
   await expect(command).toHaveText(
     'npx @askrjs/cli@latest create startkit my-app'

@@ -13,9 +13,9 @@ export type RouteMetadata = {
 
 export const marketingRouteMetadata: Readonly<Record<string, RouteMetadata>> = {
   '/': {
-    title: 'Askr | TypeScript apps. Explicit by design.',
+    title: 'Askr | Building apps should be fun',
     description:
-      'Build TypeScript interfaces with function components and explicit state. Connect routes, data, and server code as your application grows.',
+      'Askr is a TypeScript framework for building an entire app, from the first page to the server that handles its data.',
   },
   '/404': {
     title: 'Page not found | Askr',
